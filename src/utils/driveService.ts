@@ -130,6 +130,11 @@ function buildSpeciesMatchers(speciesCatalog: SpeciesSummary[]) {
       tokens.add('sylvilagus brasiliensis');
       tokens.add('sylvilagus');
     }
+    if (sp.cientifico === 'DASYPROCTA VARIEGATA') {
+      tokens.add('dasyprocta azarae');
+      tokens.add('jochi colorado');
+      tokens.add('jochi calucha');
+    }
 
     // Avoid overly generic short tokens colliding with unrelated folder words
     const filtered = [...tokens].filter((t) => {

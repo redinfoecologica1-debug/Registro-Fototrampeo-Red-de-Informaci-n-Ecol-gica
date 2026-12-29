@@ -152,7 +152,6 @@ function DriveThumbnail({
         }
       }
     }
-    if (src?.startsWith('https://lh3.googleusercontent.com/d/')) {setSrc('https://drive.google.com/thumbnail?id='+item.id+'&sz=w'+size);return;}
     setFailed(true);
   };
 
@@ -183,7 +182,7 @@ function DriveThumbnail({
 
 export function MediaGalleryTab({ records, speciesCatalog }: MediaGalleryTabProps) {
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
-  const [needsAuth, setNeedsAuth] = useState(false);
+  const [needsAuth, setNeedsAuth] = useState(true);
   const [user, setUser] = useState<User | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [isSigningIn, setIsSigningIn] = useState(false);
@@ -207,8 +206,9 @@ export function MediaGalleryTab({ records, speciesCatalog }: MediaGalleryTabProp
 
   // Lightbox modal state
   const [activeItemId, setActiveItemId] = useState<string | null>(null);
-  // Public no-login folder viewer state (uses Drive embeddedfolderview for link-shared folders)
-  const [publicFolderId, setPublicFolderId] = useState<string | null>(null);
+  // Public no-login folder viewer state — defaults directly to Folder 1 so visitors see Drive immediately
+  const [publicFolderId, setPublicFolderId] = useState<string>(DRIVE_ROOT_FOLDERS[0].id);
+  const [publicViewLayout, setPublicViewLayout] = useState<'grid' | 'list'>('grid');
 
   const speciesLookup = useMemo(() => {
     const map = new Map<string, SpeciesSummary>();
@@ -249,8 +249,7 @@ export function MediaGalleryTab({ records, speciesCatalog }: MediaGalleryTabProp
 
   // Subscribe to auth state changes
   useEffect(() => {
-    let unsubscribe = () => {};
-    try { unsubscribe = initDriveAuth(
+    const unsubscribe = initDriveAuth(
       (signedInUser, token) => {
         setUser(signedInUser);
         setAccessToken(token);
@@ -260,20 +259,19 @@ export function MediaGalleryTab({ records, speciesCatalog }: MediaGalleryTabProp
       () => {
         setUser(null);
         setAccessToken(null);
-        setNeedsAuth(false);
+        setNeedsAuth(true);
         setIsCheckingAuth(false);
       }
     );
-    } catch {setIsCheckingAuth(false);setNeedsAuth(false)}
     return unsubscribe;
   }, []);
 
   // Trigger initial scan once authenticated
   useEffect(() => {
-    if (!isCheckingAuth && !needsAuth && !scanResult && !scanning && !scanError) {
-      void runScan(accessToken || '');
+    if (!needsAuth && accessToken && !scanResult && !scanning && !scanError) {
+      void runScan(accessToken);
     }
-  }, [isCheckingAuth, needsAuth, accessToken, scanResult, scanning, scanError, runScan]);
+  }, [needsAuth, accessToken, scanResult, scanning, scanError, runScan]);
 
   const handleSignIn = async () => {
     setIsSigningIn(true);
@@ -494,148 +492,116 @@ export function MediaGalleryTab({ records, speciesCatalog }: MediaGalleryTabProp
   const totalImages = allItems.filter((i) => i.mediaType === 'image').length;
   const totalVideos = allItems.filter((i) => i.mediaType === 'video').length;
 
-  // Loading auth check
-  if (isCheckingAuth) {
-    return (
-      <div className="py-16 flex flex-col items-center justify-center gap-3 text-sm text-ink-muted">
-        <RefreshCw className="w-5 h-5 animate-spin text-rie-bark" aria-hidden="true" />
-        <span>Verificando acceso a Google Drive...</span>
-      </div>
+  // Public-first gallery view (no Google sign-in required when folders are link-shared)
+  if (needsAuth || isCheckingAuth) {
+    const activeFolderIndex = Math.max(
+      0,
+      DRIVE_ROOT_FOLDERS.findIndex((f) => f.id === publicFolderId)
     );
-  }
+    const activeFolder = DRIVE_ROOT_FOLDERS[activeFolderIndex] ?? DRIVE_ROOT_FOLDERS[0];
 
-  // Signed-out connect screen (never fake/seeded images)
-  if (needsAuth) {
     return (
-      <div className="space-y-8">
-        <section className="pb-6 border-b border-border-hairline">
-          <p className="text-xs font-mono text-ink-muted mb-1.5">
-            Google Drive · Solo lectura · 3 carpetas vinculadas
-          </p>
-          <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-rie-espresso">
-            Registros fotográficos y de video
-          </h1>
-          <p className="mt-1.5 text-sm text-ink-secondary max-w-2xl">
-            Explora las fotografías y videos reales de las cámaras trampa almacenados en Google Drive, organizados por especie y vinculados con su estación, fecha y época de registro.
-          </p>
-        </section>
-
-        <section className="max-w-2xl mx-auto bg-surface border border-border-hairline rounded-md p-8 text-center space-y-5">
-          <div className="w-12 h-12 rounded-full bg-surface-subtle flex items-center justify-center mx-auto border border-border-hairline">
-            <FolderOpen className="w-6 h-6 text-rie-bark" aria-hidden="true" />
-          </div>
-
-          <div className="space-y-2">
-            <h2 className="font-display text-xl font-semibold text-rie-espresso">
-              Acceso a las carpetas de Drive
-            </h2>
-            <p className="text-sm text-ink-secondary leading-relaxed">
-              Al iniciar sesión con una cuenta de Google con acceso a las carpetas compartidas, el portal leerá en modo solo lectura las miniaturas, fotos y videos para vincularlos automáticamente con las especies de la base de datos.
+      <div className="space-y-6">
+        <section className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 pb-6 border-b border-border-hairline">
+          <div className="max-w-2xl">
+            <p className="text-xs font-mono text-ink-muted mb-1.5">
+              Google Drive · Vista pública directa · {DRIVE_ROOT_FOLDERS.length} carpetas
+            </p>
+            <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-rie-espresso">
+              Registros fotográficos y de video
+            </h1>
+            <p className="mt-1.5 text-sm text-ink-secondary">
+              Explora las carpetas compartidas directamente aquí sin iniciar sesión. Si deseas vincular cada archivo automáticamente con su especie, estación y fecha del CSV, usa la conexión opcional con Google.
             </p>
           </div>
 
-          <button className="px-4 py-2 rounded bg-emerald-800 text-white cursor-pointer" onClick={()=>{setScanError(null);setNeedsAuth(false)}}>Volver a la galería pública</button>
-            {authNotice && (
-            <div className="text-xs text-threat bg-threat/10 border border-threat/25 rounded-md px-4 py-2.5 text-left">
-              {authNotice}
-            </div>
-          )}
+          <button
+            onClick={() => void handleSignIn()}
+            disabled={isSigningIn || isCheckingAuth}
+            className="inline-flex items-center gap-2.5 px-4 py-2 bg-white hover:bg-canvas border border-[#D4CBB5] rounded-md text-xs font-medium text-[#2B170A] shadow-sm transition-colors disabled:opacity-60 cursor-pointer shrink-0 self-start lg:self-auto"
+          >
+            <GoogleIcon />
+            {isSigningIn ? 'Conectando...' : 'Vincular con Google (opcional)'}
+          </button>
+        </section>
 
-          <div className="flex justify-center pt-1">
-            <button
-              onClick={() => void handleSignIn()}
-              disabled={isSigningIn}
-              className="inline-flex items-center gap-3 px-5 py-2.5 bg-white hover:bg-canvas border border-[#D4CBB5] rounded-md text-sm font-medium text-[#2B170A] shadow-sm transition-colors disabled:opacity-60 cursor-pointer"
-            >
-              <GoogleIcon />
-              {isSigningIn ? 'Conectando...' : 'Iniciar sesión con Google'}
-            </button>
+        {authNotice && (
+          <div className="text-xs text-threat bg-threat/10 border border-threat/25 rounded-md px-4 py-2.5">
+            {authNotice}
           </div>
+        )}
 
-          <div className="pt-5 border-t border-border-hairline text-left space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-xs font-medium text-ink-muted">
-                Acceso directo sin iniciar sesión (si las carpetas son públicas con enlace)
-              </div>
-              {publicFolderId && (
-                <button
-                  onClick={() => setPublicFolderId(null)}
-                  className="text-xs text-ink-muted hover:text-ink-primary underline cursor-pointer"
-                >
-                  Ocultar vista integrada
-                </button>
-              )}
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <section className="bg-surface border border-border-hairline rounded-md overflow-hidden">
+          <div className="px-4 py-3 bg-surface-subtle/70 border-b border-border-hairline flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Carpetas de Google Drive">
               {DRIVE_ROOT_FOLDERS.map((folder, idx) => {
-                const isSelected = publicFolderId === folder.id;
+                const isSelected = folder.id === activeFolder.id;
                 return (
-                  <div
+                  <button
                     key={folder.id}
-                    className={`flex items-center justify-between gap-1.5 px-3 py-2 text-xs border rounded-md transition-colors ${
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => setPublicFolderId(folder.id)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border transition-colors cursor-pointer whitespace-nowrap ${
                       isSelected
                         ? 'bg-rie-espresso text-white border-rie-espresso'
-                        : 'bg-canvas hover:bg-surface-subtle border-border-hairline text-ink-primary'
+                        : 'bg-surface hover:bg-canvas text-ink-primary border-border-hairline'
                     }`}
                   >
-                    <button
-                      onClick={() => setPublicFolderId(isSelected ? null : folder.id)}
-                      className="flex-1 text-left font-medium truncate cursor-pointer"
-                      title={`Ver Carpeta ${idx + 1} integrada`}
-                    >
-                      Ver Carpeta {idx + 1}
-                    </button>
-                    <a
-                      href={folder.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={`shrink-0 ${isSelected ? 'text-white/90 hover:text-white' : 'text-rie-bark hover:text-rie-espresso'}`}
-                      aria-label={`Abrir Carpeta ${idx + 1} en Google Drive`}
-                      title="Abrir en Google Drive"
-                    >
-                      <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                    </a>
-                  </div>
+                    <FolderOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    Carpeta {idx + 1}
+                  </button>
                 );
               })}
             </div>
-            <p className="text-[11px] text-ink-muted leading-relaxed">
-              El catálogo público se actualiza cada vez que se publica el portal. Abre las carpetas para consultar archivos añadidos después de la última publicación.
-            </p>
-          </div>
-        </section>
 
-        {publicFolderId && (
-          <section className="bg-surface border border-border-hairline rounded-md overflow-hidden">
-            <div className="px-4 py-3 bg-surface-subtle/70 border-b border-border-hairline flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div className="flex items-center gap-2 font-medium text-rie-espresso">
-                <FolderOpen className="w-4 h-4 text-rie-bark" aria-hidden="true" />
-                <span>
-                  Vista pública integrada —{' '}
-                  {DRIVE_ROOT_FOLDERS.findIndex((f) => f.id === publicFolderId) >= 0
-                    ? `Carpeta ${DRIVE_ROOT_FOLDERS.findIndex((f) => f.id === publicFolderId) + 1}`
-                    : 'Google Drive'}
-                </span>
+            <div className="flex items-center gap-2 text-xs">
+              <div className="flex items-center p-0.5 bg-surface border border-border-hairline rounded-md">
+                <button
+                  onClick={() => setPublicViewLayout('grid')}
+                  className={`px-2.5 py-1 rounded font-medium transition-colors cursor-pointer ${
+                    publicViewLayout === 'grid'
+                      ? 'bg-rie-espresso text-white'
+                      : 'text-ink-secondary hover:text-ink-primary'
+                  }`}
+                >
+                  Cuadrícula
+                </button>
+                <button
+                  onClick={() => setPublicViewLayout('list')}
+                  className={`px-2.5 py-1 rounded font-medium transition-colors cursor-pointer ${
+                    publicViewLayout === 'list'
+                      ? 'bg-rie-espresso text-white'
+                      : 'text-ink-secondary hover:text-ink-primary'
+                  }`}
+                >
+                  Lista
+                </button>
               </div>
+
               <a
-                href={DRIVE_ROOT_FOLDERS.find((f) => f.id === publicFolderId)?.url}
+                href={activeFolder.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-rie-bark hover:text-rie-espresso font-medium"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-surface hover:bg-canvas border border-border-hairline rounded-md text-rie-bark hover:text-rie-espresso font-medium whitespace-nowrap"
               >
-                Abrir en pestaña nueva
+                Abrir en Drive
                 <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
               </a>
             </div>
-            <iframe
-              key={publicFolderId}
-              src={`https://drive.google.com/embeddedfolderview?id=${publicFolderId}#grid`}
-              title="Vista pública de carpeta de Google Drive"
-              className="w-full h-[560px] bg-white border-0"
-              loading="lazy"
-            />
-          </section>
-        )}
+          </div>
+
+          <iframe
+            key={`${activeFolder.id}-${publicViewLayout}`}
+            src={`https://drive.google.com/embeddedfolderview?id=${activeFolder.id}#${publicViewLayout}`}
+            title={`Vista pública de Carpeta ${activeFolderIndex + 1} en Google Drive`}
+            className="w-full h-[680px] bg-white border-0"
+          />
+
+          <div className="px-4 py-2.5 bg-canvas/70 border-t border-border-hairline text-[11px] text-ink-muted">
+            Si alguna carpeta aparece vacía o pide acceso dentro del visor, verifica en Google Drive que su permiso esté configurado como <strong>«Cualquier persona con el enlace puede ver»</strong>.
+          </div>
+        </section>
       </div>
     );
   }
@@ -646,7 +612,7 @@ export function MediaGalleryTab({ records, speciesCatalog }: MediaGalleryTabProp
       <section className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 pb-6 border-b border-border-hairline">
         <div className="max-w-3xl">
           <p className="text-xs font-mono text-ink-muted mb-1.5">
-            Google Drive · {user?.email ?? 'Galería pública'} · Solo lectura
+            Google Drive · {user?.email ?? 'Cuenta conectada'} · Solo lectura
           </p>
           <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-rie-espresso">
             Registros fotográficos y de video
@@ -658,19 +624,19 @@ export function MediaGalleryTab({ records, speciesCatalog }: MediaGalleryTabProp
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
-            onClick={() => void runScan(accessToken || '')}
+            onClick={() => accessToken && void runScan(accessToken)}
             disabled={scanning}
             className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-border-hairline bg-surface rounded-md text-rie-espresso hover:bg-surface-subtle disabled:opacity-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${scanning ? 'animate-spin' : ''}`} aria-hidden="true" />
-            Recargar galería
+            Actualizar Drive
           </button>
           <button
-            onClick={() => accessToken ? void handleSignOut() : setNeedsAuth(true)}
+            onClick={() => void handleSignOut()}
             className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-border-hairline bg-surface rounded-md text-ink-secondary hover:text-ink-primary hover:bg-surface-subtle transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
-            {accessToken ? 'Cerrar sesión' : 'Ver carpetas de Drive'}
+            Cerrar sesión
           </button>
         </div>
       </section>
@@ -737,7 +703,7 @@ export function MediaGalleryTab({ records, speciesCatalog }: MediaGalleryTabProp
           <p className="text-sm text-ink-secondary max-w-lg mx-auto">{scanError}</p>
           <div className="flex justify-center gap-2 pt-1">
             <button
-              onClick={() => void runScan(accessToken || '')}
+              onClick={() => accessToken && void runScan(accessToken)}
               className="px-4 py-2 text-xs font-medium text-white bg-rie-espresso rounded-md hover:bg-rie-bark cursor-pointer"
             >
               Reintentar
@@ -1139,7 +1105,7 @@ export function MediaGalleryTab({ records, speciesCatalog }: MediaGalleryTabProp
                 <iframe
                   src={activeItem.previewEmbedUrl}
                   title={activeItem.name}
-                  allow="autoplay; fullscreen; encrypted-media" allowFullScreen
+                  allow="autoplay; fullscreen"
                   className="w-full h-full min-h-[320px] lg:min-h-[540px] border-0"
                 />
               ) : (

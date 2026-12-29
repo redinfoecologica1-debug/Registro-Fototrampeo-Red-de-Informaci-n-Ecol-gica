@@ -115,8 +115,7 @@ const CANONICAL_COMMON_NAMES: Record<string, string> = {
   'CERDOCYON THOUS': 'Zorro patas negras',
   'CHELONOIDIS CARBONARIA': 'Tortuga patas rojas',
   'CUNICULUS PACA': 'Jochi pintado',
-  'DASYPROCTA AZARAE': 'Jochi colorado',
-  'DASYPROCTA VARIEGATA': 'Jochi calucha',
+  'DASYPROCTA VARIEGATA': 'Jochi calucha / colorado',
   'DASYPUS NOVEMCINCTUS': 'Tatú',
   'DIDELPHIS MARSUPIALIS': 'Carachupa',
   'DICOTYLES TAJACU': 'Taitetú',
@@ -210,6 +209,8 @@ function normalizeScientificName(raw: string): string {
   const normalized = cleaned.replace(/\s+SP$/, ' SP.');
   // Consolidate disputed Sylvilagus brasiliensis record into Sylvilagus sp.
   if (normalized === 'SYLVILAGUS BRASILIENSIS') return 'SYLVILAGUS SP.';
+  // Unify Jochi colorado / Jochi calucha under Dasyprocta variegata
+  if (normalized === 'DASYPROCTA AZARAE') return 'DASYPROCTA VARIEGATA';
   return normalized;
 }
 

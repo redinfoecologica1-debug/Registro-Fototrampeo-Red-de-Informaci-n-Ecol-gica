@@ -199,21 +199,13 @@ export const PORTAL_CONSERVATION_STATUS: Record<string, ConservationStatusEntry>
     priorityRole: 'Controlador de hormigas y termitas',
     keyThreats: 'Ataques de perros domésticos, atropellamientos y quemas.',
   },
-  'DASYPROCTA AZARAE': {
+  'DASYPROCTA VARIEGATA': {
     bolivia2026: 'DD',
     bolivia2026Verified: false,
-    boliviaNote: 'Revisión taxonómica al sur del río Beni; DD en evaluaciones previas.',
+    boliviaNote: 'Unificada con registros previos de D. azarae; confirmar categoría final en Vol. V (2026).',
     iucn: 'DD',
-    priorityRole: 'Dispersor clave de semillas grandes',
-    keyThreats: 'Deforestación, cacería local y perros domésticos.',
-  },
-  'DASYPROCTA VARIEGATA': {
-    bolivia2026: 'NE',
-    bolivia2026Verified: false,
-    boliviaNote: 'Verificar delimitación taxonómica frente a D. azarae en Vol. V (2026).',
-    iucn: 'DD',
-    priorityRole: 'Dispersor clave de sotobosque',
-    keyThreats: 'Pérdida de hábitat y presión de cacería.',
+    priorityRole: 'Dispersor clave de semillas en sotobosque',
+    keyThreats: 'Pérdida de hábitat, perros domésticos y presión de cacería.',
   },
   'AOTUS AZARAE': {
     bolivia2026: 'DD',

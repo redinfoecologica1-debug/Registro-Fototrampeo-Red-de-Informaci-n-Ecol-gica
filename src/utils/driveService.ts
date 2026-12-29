@@ -89,7 +89,7 @@ function inferStationFromPath(pathParts: string[], fileName: string, knownStatio
   // Prefer matching station tokens from deepest folder upward, then filename
   const candidates = [...pathParts].reverse().concat([fileName]);
   for (const part of candidates) {
-    const cleaned = part.toUpperCase().replace(/[^A-Z0-9]+/g, ' ');
+    const cleaned = part.toUpperCase().replace(/(CHA|CHI|RIO|BOT)\s+(?=\d)/g, '$1').replace(/[^A-Z0-9]+/g, ' ');
     const tokens = cleaned.split(/\s+/).filter(Boolean);
     for (const tok of tokens) {
       if (knownStations.has(tok)) return tok;
@@ -225,6 +225,8 @@ export async function scanDriveFolders(
   speciesCatalog: SpeciesSummary[],
   onProgress?: (status: string) => void
 ): Promise<DriveScanResult> {
+  const catalog: Record<string, [string,string,string][]> | null = accessToken ? null : await fetch(import.meta.env.BASE_URL + 'galeria.json', {cache:'no-cache'}).then(r => { if (!r.ok) throw Error('Catálogo no disponible'); return r.json(); });
+  const labels = ['Época seca', 'Época húmeda', 'Dosel BOT5'];
   // Build fast lookup indices from CSV records
   const knownStations = new Set<string>();
   const byFileName = new Map<string, CameraRecord[]>();
@@ -256,7 +258,7 @@ export async function scanDriveFolders(
     let rootName = root.fallbackLabel;
 
     try {
-      const meta = await fetchDriveJson<{ id: string; name: string }>(
+      const meta = catalog ? {name:labels[DRIVE_ROOT_FOLDERS.indexOf(root)]} : await fetchDriveJson<{ id: string; name: string }>(
         `${DRIVE_API_BASE}/${root.id}?fields=id,name&supportsAllDrives=true`,
         accessToken
       );
@@ -290,7 +292,7 @@ export async function scanDriveFolders(
     try {
       while (queue.length > 0 && folderFiles < MAX_ITEMS_PER_FOLDER) {
         const current = queue.shift()!;
-        const children = await listFolderChildren(current.id, accessToken);
+        const children: RawDriveFile[] = catalog ? (catalog[current.id] || []).map(([id,name,kind])=>({id,name,mimeType:kind === 'folder' ? FOLDER_MIME : kind + '/unknown', thumbnailLink:'https://lh3.googleusercontent.com/d/'+id+'=s600'})) : await listFolderChildren(current.id, accessToken);
 
         for (const file of children) {
           if (file.mimeType === FOLDER_MIME) {
@@ -334,7 +336,8 @@ export async function scanDriveFolders(
           let matchedSpecies: string | null = null;
 
           // Priority 1: Exact filename (or base name) + station / season disambiguation
-          const fileCandidates = byFileName.get(upperName) ?? byBaseName.get(baseName) ?? [];
+          const original = baseName.match(/(?:^|_)((?:IMG_|IMAG|PICT|DSCF)\d+)(?:_[A-F0-9]{8,})?$/)?.[1];
+          const fileCandidates = (byFileName.get(upperName) ?? byBaseName.get(baseName) ?? (original && inferredStation ? byBaseName.get(original) : null) ?? []).filter(r=>(!inferredSeason || r.dataset===inferredSeason) && (!inferredStation || r.estacion===inferredStation));
           if (fileCandidates.length > 0) {
             let narrowed = fileCandidates;
             if (inferredSeason) {

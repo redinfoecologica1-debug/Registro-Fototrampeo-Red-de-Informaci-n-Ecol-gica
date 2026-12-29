@@ -1,0 +1,6 @@
+{
+  "name": "Portal de Fauna — Jardín Botánico",
+  "description": "Portal interactivo de fototrampeo del Jardín Botánico Municipal (Santa Cruz): esfuerzo de muestreo, geoportal con límite KML, índices de diversidad y solapamiento de actividad horaria.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

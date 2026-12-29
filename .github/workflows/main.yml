@@ -1,0 +1,41 @@
+name: Publicar portal RIE
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Compilar y comprobar recursos
+        run: |
+          base="/${GITHUB_REPOSITORY#*/}/"
+          find src -type f \( -name '*.tsx' -o -name '*.ts' -o -name '*.css' \) -exec sed -i "s|/assets/aistudio/|${base}assets/aistudio/|g; s|/src/assets/|${base}src/assets/|g" {} +
+          bunx vite build --base "$base"
+          test -s dist/index.html
+          for file in public/assets/aistudio/*; do test -s "dist/${file#public/}"; done
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: publish

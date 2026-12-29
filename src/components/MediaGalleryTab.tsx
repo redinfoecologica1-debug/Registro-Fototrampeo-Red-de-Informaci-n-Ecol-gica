@@ -152,6 +152,7 @@ function DriveThumbnail({
         }
       }
     }
+    if (src?.startsWith('https://lh3.googleusercontent.com/d/')) {setSrc('https://drive.google.com/thumbnail?id='+item.id+'&sz=w'+size);return;}
     setFailed(true);
   };
 
@@ -182,7 +183,7 @@ function DriveThumbnail({
 
 export function MediaGalleryTab({ records, speciesCatalog }: MediaGalleryTabProps) {
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
-  const [needsAuth, setNeedsAuth] = useState(true);
+  const [needsAuth, setNeedsAuth] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [isSigningIn, setIsSigningIn] = useState(false);
@@ -248,7 +249,8 @@ export function MediaGalleryTab({ records, speciesCatalog }: MediaGalleryTabProp
 
   // Subscribe to auth state changes
   useEffect(() => {
-    const unsubscribe = initDriveAuth(
+    let unsubscribe = () => {};
+    try { unsubscribe = initDriveAuth(
       (signedInUser, token) => {
         setUser(signedInUser);
         setAccessToken(token);
@@ -258,19 +260,20 @@ export function MediaGalleryTab({ records, speciesCatalog }: MediaGalleryTabProp
       () => {
         setUser(null);
         setAccessToken(null);
-        setNeedsAuth(true);
+        setNeedsAuth(false);
         setIsCheckingAuth(false);
       }
     );
+    } catch {setIsCheckingAuth(false);setNeedsAuth(false)}
     return unsubscribe;
   }, []);
 
   // Trigger initial scan once authenticated
   useEffect(() => {
-    if (!needsAuth && accessToken && !scanResult && !scanning && !scanError) {
-      void runScan(accessToken);
+    if (!isCheckingAuth && !needsAuth && !scanResult && !scanning && !scanError) {
+      void runScan(accessToken || '');
     }
-  }, [needsAuth, accessToken, scanResult, scanning, scanError, runScan]);
+  }, [isCheckingAuth, needsAuth, accessToken, scanResult, scanning, scanError, runScan]);
 
   const handleSignIn = async () => {
     setIsSigningIn(true);
@@ -524,14 +527,15 @@ export function MediaGalleryTab({ records, speciesCatalog }: MediaGalleryTabProp
 
           <div className="space-y-2">
             <h2 className="font-display text-xl font-semibold text-rie-espresso">
-              Conecta Google Drive para ver la galería
+              Acceso a las carpetas de Drive
             </h2>
             <p className="text-sm text-ink-secondary leading-relaxed">
               Al iniciar sesión con una cuenta de Google con acceso a las carpetas compartidas, el portal leerá en modo solo lectura las miniaturas, fotos y videos para vincularlos automáticamente con las especies de la base de datos.
             </p>
           </div>
 
-          {authNotice && (
+          <button className="px-4 py-2 rounded bg-emerald-800 text-white cursor-pointer" onClick={()=>{setScanError(null);setNeedsAuth(false)}}>Volver a la galería pública</button>
+            {authNotice && (
             <div className="text-xs text-threat bg-threat/10 border border-threat/25 rounded-md px-4 py-2.5 text-left">
               {authNotice}
             </div>
@@ -596,7 +600,7 @@ export function MediaGalleryTab({ records, speciesCatalog }: MediaGalleryTabProp
               })}
             </div>
             <p className="text-[11px] text-ink-muted leading-relaxed">
-              La vista sin sesión muestra el contenido público de Drive tal como está en sus carpetas. Para vincular automáticamente cada foto y video con su especie, estación y fecha del CSV se requiere iniciar sesión con Google (o habilitar una clave API en servidor).
+              El catálogo público se actualiza cada vez que se publica el portal. Abre las carpetas para consultar archivos añadidos después de la última publicación.
             </p>
           </div>
         </section>
@@ -642,7 +646,7 @@ export function MediaGalleryTab({ records, speciesCatalog }: MediaGalleryTabProp
       <section className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 pb-6 border-b border-border-hairline">
         <div className="max-w-3xl">
           <p className="text-xs font-mono text-ink-muted mb-1.5">
-            Google Drive · {user?.email ?? 'Cuenta conectada'} · Solo lectura
+            Google Drive · {user?.email ?? 'Galería pública'} · Solo lectura
           </p>
           <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-rie-espresso">
             Registros fotográficos y de video
@@ -654,19 +658,19 @@ export function MediaGalleryTab({ records, speciesCatalog }: MediaGalleryTabProp
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
-            onClick={() => accessToken && void runScan(accessToken)}
+            onClick={() => void runScan(accessToken || '')}
             disabled={scanning}
             className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-border-hairline bg-surface rounded-md text-rie-espresso hover:bg-surface-subtle disabled:opacity-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${scanning ? 'animate-spin' : ''}`} aria-hidden="true" />
-            Actualizar Drive
+            Recargar galería
           </button>
           <button
-            onClick={() => void handleSignOut()}
+            onClick={() => accessToken ? void handleSignOut() : setNeedsAuth(true)}
             className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-border-hairline bg-surface rounded-md text-ink-secondary hover:text-ink-primary hover:bg-surface-subtle transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
-            Cerrar sesión
+            {accessToken ? 'Cerrar sesión' : 'Ver carpetas de Drive'}
           </button>
         </div>
       </section>
@@ -733,7 +737,7 @@ export function MediaGalleryTab({ records, speciesCatalog }: MediaGalleryTabProp
           <p className="text-sm text-ink-secondary max-w-lg mx-auto">{scanError}</p>
           <div className="flex justify-center gap-2 pt-1">
             <button
-              onClick={() => accessToken && void runScan(accessToken)}
+              onClick={() => void runScan(accessToken || '')}
               className="px-4 py-2 text-xs font-medium text-white bg-rie-espresso rounded-md hover:bg-rie-bark cursor-pointer"
             >
               Reintentar
@@ -1135,7 +1139,7 @@ export function MediaGalleryTab({ records, speciesCatalog }: MediaGalleryTabProp
                 <iframe
                   src={activeItem.previewEmbedUrl}
                   title={activeItem.name}
-                  allow="autoplay; fullscreen"
+                  allow="autoplay; fullscreen; encrypted-media" allowFullScreen
                   className="w-full h-full min-h-[320px] lg:min-h-[540px] border-0"
                 />
               ) : (

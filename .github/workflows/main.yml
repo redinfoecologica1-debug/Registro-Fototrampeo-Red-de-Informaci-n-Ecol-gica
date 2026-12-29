@@ -24,6 +24,75 @@ jobs:
           bunx vite build --base "$base"
           test -s dist/index.html
           for file in public/assets/aistudio/*; do test -s "dist/${file#public/}"; done
+      - name: Indexar multimedia pública de Drive
+        run: |
+          python -m pip install -q beautifulsoup4 requests
+          python - <<'PY'
+          import json, re, requests, time, concurrent.futures
+          from bs4 import BeautifulSoup
+          roots = ["1c2G3ZDaQC4O3IpMoq9SnXyNOPnNynxOU","1nfjqAbZgcWhgA8EMcDE7btP5cAOjVOC3","1eK3IRg6ujT-DT0K8kPXpjSQqli1U9T7k"]
+          index = {}
+          def listing(key):
+              for attempt in range(3):
+                  try:
+                      r = requests.get('https://drive.google.com/embeddedfolderview', params={'id':key}, timeout=15)
+                      r.raise_for_status()
+                      soup = BeautifulSoup(r.content, 'html.parser')
+                      files = []
+                      for row in soup.select('.flip-entry[id^="entry-"]'):
+                          fid = row['id'][6:]
+                          if not re.fullmatch(r'[\w-]{10,100}', fid): continue
+                          title = row.select_one('.flip-entry-title').get_text(strip=True)
+                          if '/folders/' in row.select_one('a')['href']: kind='folder'
+                          elif re.search(r'\.(jpe?g|png|webp|gif)-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: publish,title,re.I): kind='image'
+                          elif re.search(r'\.(avi|mp4|mov|m4v|webm|mkv|mpg|mpeg|3gp)-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: publish,title,re.I): kind='video'
+                          else: continue
+                          files.append([fid,title,kind])
+                      return files
+                  except Exception as exc:
+                      print(type(exc).__name__)
+                      time.sleep(1+attempt)
+              return []
+          queue = roots
+          with concurrent.futures.ThreadPoolExecutor(4) as pool:
+              for depth in range(8):
+                  if not queue: break
+                  index.update(zip(queue,pool.map(listing,queue)))
+                  queue = list(dict.fromkeys(i for k in queue for i,n,m in index[k] if m=='folder' and i not in index))
+                  if len(index)+len(queue)>500: raise ValueError('Demasiadas carpetas')
+          counts = [sum(m==kind for group in index.values() for _,_,m in group) for kind in ['image','video']]
+          print('Carpetas, fotos y videos:',len(index),*counts)
+          if not sum(counts): raise ValueError('Drive no devolvió multimedia pública')
+          with open('dist/galeria.json','w') as out: json.dump(index,out,ensure_ascii=False)
+          PY
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

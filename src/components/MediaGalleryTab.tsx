@@ -52,9 +52,9 @@ const SEASON_LABELS: Record<DatasetKey, string> = {
 };
 
 const SEASON_COLORS: Record<DatasetKey, string> = {
-  humeda: '#1B5E42',
-  seca: '#B8731E',
-  dosel: '#2E5A68',
+  humeda: '#2AD4C5',
+  seca: '#F5A623',
+  dosel: '#60A5FA',
 };
 
 const PAGE_SIZE = 48;
@@ -518,7 +518,7 @@ export function MediaGalleryTab({ records, speciesCatalog }: MediaGalleryTabProp
             <p className="mt-1.5 text-sm text-ink-secondary">
               Explora las carpetas compartidas sin iniciar sesión. Puedes alternar entre cuadrícula y lista.
             </p>
-            {published && <button className="mt-3 px-4 py-2 bg-emerald-900 text-white rounded-md font-medium cursor-pointer" onClick={()=>{setScanError(null);setShowCatalog(true)}}>Ver galería por especie</button>}
+            {published && <button className="mt-3 px-4 py-2 bg-[#2AD4C5] text-[#071416] hover:bg-[#53E2D5] rounded-md font-semibold cursor-pointer" onClick={()=>{setScanError(null);setShowCatalog(true)}}>Ver galería por especie</button>}
             <p className="sr-only">Acceso público
             </p>
           </div>
@@ -526,7 +526,7 @@ export function MediaGalleryTab({ records, speciesCatalog }: MediaGalleryTabProp
           <button
             onClick={() => void handleSignIn()}
             disabled={isSigningIn || isCheckingAuth}
-            className="inline-flex items-center gap-2.5 px-4 py-2 bg-white hover:bg-canvas border border-[#D4CBB5] rounded-md text-xs font-medium text-[#2B170A] shadow-sm transition-colors disabled:opacity-60 cursor-pointer shrink-0 self-start lg:self-auto"
+            className="inline-flex items-center gap-2.5 px-4 py-2 bg-surface-subtle hover:bg-[#193A3E] border border-border-hairline rounded-md text-xs font-medium text-ink-primary shadow-sm transition-colors disabled:opacity-60 cursor-pointer shrink-0 self-start lg:self-auto"
           >
             <GoogleIcon />
             {isSigningIn ? 'Conectando...' : 'Vincular con Google (opcional)'}
@@ -552,7 +552,7 @@ export function MediaGalleryTab({ records, speciesCatalog }: MediaGalleryTabProp
                     onClick={() => setPublicFolderId(folder.id)}
                     className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border transition-colors cursor-pointer whitespace-nowrap ${
                       isSelected
-                        ? 'bg-rie-espresso text-white border-rie-espresso'
+                        ? 'bg-[#2AD4C5] text-[#071416] border-[#2AD4C5] font-semibold'
                         : 'bg-surface hover:bg-canvas text-ink-primary border-border-hairline'
                     }`}
                   >
@@ -569,7 +569,7 @@ export function MediaGalleryTab({ records, speciesCatalog }: MediaGalleryTabProp
                   onClick={() => setPublicViewLayout('grid')}
                   className={`px-2.5 py-1 rounded font-medium transition-colors cursor-pointer ${
                     publicViewLayout === 'grid'
-                      ? 'bg-rie-espresso text-white'
+                      ? 'bg-[#2AD4C5] text-[#071416] font-semibold'
                       : 'text-ink-secondary hover:text-ink-primary'
                   }`}
                 >
@@ -579,7 +579,7 @@ export function MediaGalleryTab({ records, speciesCatalog }: MediaGalleryTabProp
                   onClick={() => setPublicViewLayout('list')}
                   className={`px-2.5 py-1 rounded font-medium transition-colors cursor-pointer ${
                     publicViewLayout === 'list'
-                      ? 'bg-rie-espresso text-white'
+                      ? 'bg-[#2AD4C5] text-[#071416] font-semibold'
                       : 'text-ink-secondary hover:text-ink-primary'
                   }`}
                 >
@@ -712,7 +712,7 @@ export function MediaGalleryTab({ records, speciesCatalog }: MediaGalleryTabProp
           <div className="flex justify-center gap-2 pt-1">
             <button
               onClick={() => void runScan(accessToken || '')}
-              className="px-4 py-2 text-xs font-medium text-white bg-rie-espresso rounded-md hover:bg-rie-bark cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold text-[#071416] bg-[#2AD4C5] rounded-md hover:bg-[#53E2D5] cursor-pointer"
             >
               Reintentar
             </button>
@@ -754,7 +754,7 @@ export function MediaGalleryTab({ records, speciesCatalog }: MediaGalleryTabProp
                       onClick={() => setViewMode('species')}
                       className={`px-3 py-1 text-xs font-medium rounded transition-colors cursor-pointer ${
                         viewMode === 'species'
-                          ? 'bg-surface text-rie-espresso shadow-sm font-semibold'
+                          ? 'bg-[#2AD4C5] text-[#071416] font-semibold'
                           : 'text-ink-secondary hover:text-ink-primary'
                       }`}
                     >
@@ -764,7 +764,7 @@ export function MediaGalleryTab({ records, speciesCatalog }: MediaGalleryTabProp
                       onClick={() => setViewMode('all')}
                       className={`px-3 py-1 text-xs font-medium rounded transition-colors cursor-pointer ${
                         viewMode === 'all'
-                          ? 'bg-surface text-rie-espresso shadow-sm font-semibold'
+                          ? 'bg-[#2AD4C5] text-[#071416] font-semibold'
                           : 'text-ink-secondary hover:text-ink-primary'
                       }`}
                     >
@@ -805,7 +805,7 @@ export function MediaGalleryTab({ records, speciesCatalog }: MediaGalleryTabProp
                       key={opt.key}
                       onClick={() => setMediaFilter(opt.key)}
                       className={`px-2.5 py-1 rounded font-medium cursor-pointer ${
-                        mediaFilter === opt.key ? 'bg-surface text-rie-espresso shadow-sm' : 'text-ink-secondary'
+                        mediaFilter === opt.key ? 'bg-[#2AD4C5] text-[#071416] font-semibold' : 'text-ink-secondary hover:text-ink-primary'
                       }`}
                     >
                       {opt.label}
@@ -930,7 +930,7 @@ export function MediaGalleryTab({ records, speciesCatalog }: MediaGalleryTabProp
                   {allItems.length > 0 && (
                     <button
                       onClick={() => setViewMode('all')}
-                      className="px-4 py-2 text-xs font-medium text-white bg-rie-espresso rounded-md hover:bg-rie-bark cursor-pointer"
+                      className="px-4 py-2 text-xs font-semibold text-[#071416] bg-[#2AD4C5] rounded-md hover:bg-[#53E2D5] cursor-pointer"
                     >
                       Ver los {allItems.length} archivos de Drive
                     </button>
@@ -963,7 +963,7 @@ export function MediaGalleryTab({ records, speciesCatalog }: MediaGalleryTabProp
                               <ImageIcon className="w-8 h-8" aria-hidden="true" />
                             </div>
                           )}
-                          <div className="absolute bottom-2 right-2 bg-rie-espresso/85 text-white text-[11px] font-mono tabular-nums px-2 py-0.5 rounded">
+                          <div className="absolute bottom-2 right-2 bg-[#071416]/85 border border-[#1E3E42] text-[#ECF4F2] text-[11px] font-mono tabular-nums px-2 py-0.5 rounded">
                             {grp.images > 0 ? `${grp.images} foto${grp.images === 1 ? '' : 's'}` : ''}
                             {grp.images > 0 && grp.videos > 0 ? ' · ' : ''}
                             {grp.videos > 0 ? `${grp.videos} vid.` : ''}
@@ -1031,7 +1031,7 @@ export function MediaGalleryTab({ records, speciesCatalog }: MediaGalleryTabProp
                               onAuthExpired={handleAuthExpired}
                               className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                             />
-                            <div className="absolute top-2 left-2 bg-rie-espresso/85 text-white text-[10px] font-mono px-1.5 py-0.5 rounded inline-flex items-center gap-1">
+                            <div className="absolute top-2 left-2 bg-[#071416]/85 border border-[#1E3E42] text-[#ECF4F2] text-[10px] font-mono px-1.5 py-0.5 rounded inline-flex items-center gap-1">
                               {item.mediaType === 'video' ? (
                                 <>
                                   <Film className="w-3 h-3" aria-hidden="true" />
@@ -1108,7 +1108,7 @@ export function MediaGalleryTab({ records, speciesCatalog }: MediaGalleryTabProp
             onClick={(e) => e.stopPropagation()}
           >
             {/* Left Media Stage */}
-            <div className="lg:w-[62%] bg-[#19120B] relative flex items-center justify-center min-h-[280px] sm:min-h-[420px] lg:min-h-[540px]">
+            <div className="lg:w-[62%] bg-[#040B0C] relative flex items-center justify-center min-h-[280px] sm:min-h-[420px] lg:min-h-[540px]">
               {activeItem.mediaType === 'video' ? (
                 <iframe
                   src={activeItem.previewEmbedUrl}
@@ -1198,7 +1198,7 @@ export function MediaGalleryTab({ records, speciesCatalog }: MediaGalleryTabProp
                           <div className="flex items-center justify-between gap-2 font-sans font-medium text-ink-primary">
                             <span>{SEASON_LABELS[rec.dataset]}</span>
                             <span
-                              className="px-1.5 py-0.5 rounded text-[10px] text-white"
+                              className="px-1.5 py-0.5 rounded text-[10px] font-semibold text-[#071416]"
                               style={{ backgroundColor: SEASON_COLORS[rec.dataset] }}
                             >
                               {rec.estacion}
@@ -1296,7 +1296,7 @@ export function MediaGalleryTab({ records, speciesCatalog }: MediaGalleryTabProp
                   href={activeItem.webViewLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-rie-espresso hover:bg-rie-bark rounded-md transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#071416] bg-[#2AD4C5] hover:bg-[#53E2D5] rounded-md transition-colors"
                 >
                   Abrir en Google Drive
                   <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />

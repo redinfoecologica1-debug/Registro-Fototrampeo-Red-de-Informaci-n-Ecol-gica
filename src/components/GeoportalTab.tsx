@@ -26,8 +26,8 @@ const BASEMAPS: Record<BasemapKey, { label: string; url: string; attribution: st
     maxZoom: 19,
   },
   claro: {
-    label: 'Mapa base',
-    url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+    label: 'Mapa oscuro',
+    url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
     attribution: '&copy; OpenStreetMap &copy; CARTO',
     maxZoom: 19,
   },
@@ -46,9 +46,9 @@ const MARKER_GLYPH: Record<DatasetKey, string> = {
 };
 
 const LAYER_COLORS: Record<DatasetKey, string> = {
-  humeda: '#1B5E42',
-  seca: '#B8731E',
-  dosel: '#2E5A68',
+  humeda: '#2AD4C5',
+  seca: '#F5A623',
+  dosel: '#60A5FA',
 };
 
 export function GeoportalTab({ kml, stations, speciesCatalog, includeHumans }: GeoportalTabProps) {
@@ -59,7 +59,7 @@ export function GeoportalTab({ kml, stations, speciesCatalog, includeHumans }: G
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
   const markersMapRef = useRef<Record<string, L.Marker>>({});
 
-  const [basemap, setBasemap] = useState<BasemapKey>('satelite');
+  const [basemap, setBasemap] = useState<BasemapKey>('claro');
   const [showBoundary, setShowBoundary] = useState(true);
   const [visibleLayers, setVisibleLayers] = useState<Record<DatasetKey, boolean>>({
     humeda: true,
@@ -145,7 +145,7 @@ export function GeoportalTab({ kml, stations, speciesCatalog, includeHumans }: G
     });
     mapRef.current = map;
 
-    const bm = BASEMAPS.satelite;
+    const bm = BASEMAPS.claro;
     tileLayerRef.current = L.tileLayer(bm.url, {
       attribution: bm.attribution,
       maxZoom: bm.maxZoom,
@@ -153,10 +153,10 @@ export function GeoportalTab({ kml, stations, speciesCatalog, includeHumans }: G
 
     if (kml.coordinates.length > 0) {
       const poly = L.polygon(kml.coordinates, {
-        color: '#D49A3A',
+        color: '#2AD4C5',
         weight: 2.5,
-        fillColor: '#D49A3A',
-        fillOpacity: 0.14,
+        fillColor: '#2AD4C5',
+        fillOpacity: 0.12,
       }).addTo(map);
       poly.bindTooltip(
         `<div style="font-family:'IBM Plex Sans',sans-serif;font-size:12px;"><strong>${kml.name}</strong><br/>Área: ${kml.areaHa.toFixed(2).replace('.', ',')} ha (${kml.sourceCrs})</div>`,
@@ -213,7 +213,7 @@ export function GeoportalTab({ kml, stations, speciesCatalog, includeHumans }: G
       const isSelected = st.id === selectedStationId;
       const size = isSelected ? 32 : 26;
       const radius = st.key === 'dosel' ? '5px' : '9999px';
-      const border = isSelected ? '3px solid #2B170A' : '2px solid #FFFFFF';
+      const border = isSelected ? '3px solid #ECF4F2' : '2px solid #071416';
 
       const icon = L.divIcon({
         className: 'custom-station-marker',
@@ -222,15 +222,15 @@ export function GeoportalTab({ kml, stations, speciesCatalog, includeHumans }: G
           height: ${size}px;
           border-radius: ${radius};
           background: ${st.color};
-          color: #FFFFFF;
+          color: #071416;
           border: ${border};
-          box-shadow: 0 3px 10px rgba(43,23,10,0.38);
+          box-shadow: 0 4px 14px rgba(0,0,0,0.55);
           display: flex;
           align-items: center;
           justify-content: center;
           font-family: 'IBM Plex Mono', monospace;
           font-size: ${isSelected ? 12 : 10}px;
-          font-weight: 600;
+          font-weight: 700;
           cursor: pointer;
         ">${MARKER_GLYPH[st.key]}</div>`,
         iconSize: [size, size],
@@ -249,9 +249,9 @@ export function GeoportalTab({ kml, stations, speciesCatalog, includeHumans }: G
 
       marker.bindPopup(
         `<div style="min-width:195px;font-family:'IBM Plex Sans',sans-serif;">
-          <div style="font-size:11px;color:#7A5C43;font-family:'IBM Plex Mono',monospace;">${st.habitat} · ${st.shortLabel}</div>
-          <div style="font-size:15px;font-weight:600;margin-top:2px;color:#2B170A;">Estación ${st.estacion}</div>
-          <div style="font-size:11px;color:#5C3B22;margin-top:6px;line-height:1.55;font-family:'IBM Plex Mono',monospace;">
+          <div style="font-size:11px;color:#A3BEB9;font-family:'IBM Plex Mono',monospace;">${st.habitat} · ${st.shortLabel}</div>
+          <div style="font-size:15px;font-weight:600;margin-top:2px;color:#ECF4F2;">Estación ${st.estacion}</div>
+          <div style="font-size:11px;color:#A3BEB9;margin-top:6px;line-height:1.55;font-family:'IBM Plex Mono',monospace;">
             Lat: ${st.lat.toFixed(6)}<br/>
             Lon: ${st.lon.toFixed(6)}<br/>
             ${st.elevacion ? `Elev.: ${st.elevacion} msnm<br/>` : ''}
@@ -259,7 +259,7 @@ export function GeoportalTab({ kml, stations, speciesCatalog, includeHumans }: G
             Evaluables: ${st.evaluableVideos}<br/>
             Taxones: ${st.speciesList.length}
           </div>
-          ${st.coordsCorrected ? `<div style="font-size:10px;color:#8B4A1E;margin-top:4px;">Coordenadas corregidas (estaban invertidas).</div>` : ''}
+          ${st.coordsCorrected ? `<div style="font-size:10px;color:#F5A623;margin-top:4px;">Coordenadas corregidas (estaban invertidas).</div>` : ''}
         </div>`
       );
 
@@ -315,7 +315,7 @@ export function GeoportalTab({ kml, stations, speciesCatalog, includeHumans }: G
                 onClick={() => setBasemap(key)}
                 className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   basemap === key
-                    ? 'bg-surface text-rie-espresso shadow-sm font-semibold'
+                    ? 'bg-[#2AD4C5] text-[#071416] font-semibold'
                     : 'text-ink-secondary hover:text-ink-primary'
                 }`}
               >
@@ -350,10 +350,10 @@ export function GeoportalTab({ kml, stations, speciesCatalog, includeHumans }: G
                     type="checkbox"
                     checked={showBoundary}
                     onChange={(e) => setShowBoundary(e.target.checked)}
-                    className="accent-rie-amber w-4 h-4"
+                    className="accent-[#2AD4C5] w-4 h-4"
                   />
                   <span
-                    className="w-4 h-3 border-2 border-rie-gold bg-rie-gold/20 inline-block rounded-[2px]"
+                    className="w-4 h-3 border-2 border-[#2AD4C5] bg-[#2AD4C5]/20 inline-block rounded-[2px]"
                     aria-hidden="true"
                   />
                   Límite Jardín Botánico
@@ -379,10 +379,10 @@ export function GeoportalTab({ kml, stations, speciesCatalog, includeHumans }: G
                         onChange={(e) =>
                           setVisibleLayers((prev) => ({ ...prev, [key]: e.target.checked }))
                         }
-                        className="accent-rie-espresso w-4 h-4"
+                        className="accent-[#2AD4C5] w-4 h-4"
                       />
                       <span
-                        className="w-5 h-5 text-[10px] font-mono font-semibold text-white inline-flex items-center justify-center shrink-0"
+                        className="w-5 h-5 text-[10px] font-mono font-bold text-[#071416] inline-flex items-center justify-center shrink-0"
                         style={{
                           backgroundColor: LAYER_COLORS[key],
                           borderRadius: key === 'dosel' ? 4 : 9999,
@@ -410,7 +410,7 @@ export function GeoportalTab({ kml, stations, speciesCatalog, includeHumans }: G
                     onClick={() => setHabitatFilter(hab)}
                     className={`px-2.5 py-1 text-xs rounded border transition-colors cursor-pointer ${
                       habitatFilter === hab
-                        ? 'bg-rie-espresso text-white border-rie-espresso'
+                        ? 'bg-[#2AD4C5] text-[#071416] border-[#2AD4C5] font-semibold'
                         : 'bg-canvas text-ink-secondary border-border-hairline hover:text-ink-primary'
                     }`}
                   >

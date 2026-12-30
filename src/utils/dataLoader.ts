@@ -33,19 +33,19 @@ export const DATASET_META: Record<
     label: 'Época Húmeda (11 est.)',
     shortLabel: 'Época Húmeda',
     stratum: 'Sotobosque',
-    color: '#1B5E42', // Jardín Botánico deep forest green
+    color: '#2AD4C5', // Luminous aqua-teal
   },
   seca: {
     label: 'Época Seca (13 est.)',
     shortLabel: 'Época Seca',
     stratum: 'Sotobosque',
-    color: '#B8731E', // RIE golden ochre amber
+    color: '#F5A623', // Glowing amber-gold
   },
   dosel: {
     label: 'Trampa Dosel (BOT5)',
     shortLabel: 'Dosel',
     stratum: 'Dosel',
-    color: '#2E5A68', // Slate forest teal for crisp contrast
+    color: '#60A5FA', // Crisp sky-blue
   },
 };
 

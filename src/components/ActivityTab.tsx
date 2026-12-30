@@ -30,13 +30,13 @@ type ActivityMode = 'general' | 'species_pair' | 'species_season';
 const HOUR_TICKS = [0, 3, 6, 9, 12, 15, 18, 21, 24];
 
 const COLORS = {
-  espresso: '#4A2810',
-  wet: '#1B5E42',
-  dry: '#B8731E',
-  canopy: '#2E5A68',
-  human: '#9F2222', // Heliconia crimson
-  dog: '#B45309',   // Burnt amber
-  cat: '#6D28D9',   // Deep violet
+  espresso: '#ECF4F2',
+  wet: '#2AD4C5',
+  dry: '#F5A623',
+  canopy: '#60A5FA',
+  human: '#F87171', // Coral red
+  dog: '#FB923C',   // Warm orange
+  cat: '#C084FC',   // Soft violet
 };
 
 export function ActivityTab({ records, speciesCatalog, eventMode }: ActivityTabProps) {
@@ -247,7 +247,7 @@ export function ActivityTab({ records, speciesCatalog, eventMode }: ActivityTabP
           <button
             onClick={() => setMode('general')}
             className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              mode === 'general' ? 'bg-surface text-rie-espresso shadow-sm font-semibold' : 'text-ink-secondary hover:text-ink-primary'
+              mode === 'general' ? 'bg-[#2AD4C5] text-[#071416] font-semibold' : 'text-ink-secondary hover:text-ink-primary'
             }`}
           >
             Por época
@@ -255,7 +255,7 @@ export function ActivityTab({ records, speciesCatalog, eventMode }: ActivityTabP
           <button
             onClick={() => setMode('species_pair')}
             className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              mode === 'species_pair' ? 'bg-surface text-rie-espresso shadow-sm font-semibold' : 'text-ink-secondary hover:text-ink-primary'
+              mode === 'species_pair' ? 'bg-[#2AD4C5] text-[#071416] font-semibold' : 'text-ink-secondary hover:text-ink-primary'
             }`}
           >
             Comparar 2 especies
@@ -263,7 +263,7 @@ export function ActivityTab({ records, speciesCatalog, eventMode }: ActivityTabP
           <button
             onClick={() => setMode('species_season')}
             className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              mode === 'species_season' ? 'bg-surface text-rie-espresso shadow-sm font-semibold' : 'text-ink-secondary hover:text-ink-primary'
+              mode === 'species_season' ? 'bg-[#2AD4C5] text-[#071416] font-semibold' : 'text-ink-secondary hover:text-ink-primary'
             }`}
           >
             Especie × época
@@ -386,7 +386,7 @@ export function ActivityTab({ records, speciesCatalog, eventMode }: ActivityTabP
                         onClick={() => setSeasonSpecies(o.sci)}
                         className={`px-2.5 py-1 text-xs rounded border transition-colors cursor-pointer ${
                           effectiveSeasonSp === o.sci
-                            ? 'bg-rie-espresso text-white border-rie-espresso'
+                            ? 'bg-[#2AD4C5] text-[#071416] border-[#2AD4C5] font-semibold'
                             : 'bg-canvas text-ink-secondary border-border-hairline hover:text-ink-primary'
                         }`}
                       >
@@ -539,7 +539,7 @@ export function ActivityTab({ records, speciesCatalog, eventMode }: ActivityTabP
                   {series.labelB}
                 </span>
                 <span className="inline-flex items-center gap-1.5 text-ink-muted">
-                  <span className="w-3 h-2.5 bg-rie-espresso/15 border border-rie-espresso/25 inline-block rounded-[1px]" aria-hidden="true" />
+                  <span className="w-3 h-2.5 bg-[#2AD4C5]/20 border border-[#2AD4C5]/50 inline-block rounded-[1px]" aria-hidden="true" />
                   Solapamiento
                 </span>
                 {overlayHuman && threatHours.human.length > 0 && (
@@ -569,21 +569,21 @@ export function ActivityTab({ records, speciesCatalog, eventMode }: ActivityTabP
             <div className="h-[340px]">
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart data={overlapData.points} margin={{ top: 10, right: 16, left: -12, bottom: 16 }}>
-                  <ReferenceArea x1={0} x2={6} fill="#2B170A" fillOpacity={0.045} />
-                  <ReferenceArea x1={18} x2={24} fill="#2B170A" fillOpacity={0.045} />
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E8E0CC" />
+                  <ReferenceArea x1={0} x2={6} fill="#020809" fillOpacity={0.55} />
+                  <ReferenceArea x1={18} x2={24} fill="#020809" fillOpacity={0.55} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1E3E42" />
                   <XAxis
                     dataKey="hour"
                     type="number"
                     domain={[0, 24]}
                     ticks={HOUR_TICKS}
                     tickFormatter={(v) => `${String(v).padStart(2, '0')}:00`}
-                    tick={{ fontSize: 11, fill: '#5C3B22' }}
-                    axisLine={{ stroke: '#DFD5BC' }}
+                    tick={{ fontSize: 11, fill: '#A3BEB9' }}
+                    axisLine={{ stroke: '#1E3E42' }}
                     tickLine={false}
                   />
                   <YAxis
-                    tick={{ fontSize: 11, fill: '#7A5C43' }}
+                    tick={{ fontSize: 11, fill: '#6F918B' }}
                     axisLine={false}
                     tickLine={false}
                     tickFormatter={(v) => Number(v).toFixed(2)}
@@ -593,17 +593,19 @@ export function ActivityTab({ records, speciesCatalog, eventMode }: ActivityTabP
                       position: 'insideLeft',
                       offset: 20,
                       fontSize: 11,
-                      fill: '#7A5C43',
+                      fill: '#6F918B',
                     }}
                   />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#FFFFFF',
-                      borderColor: '#DFD5BC',
+                      backgroundColor: '#0D1F22',
+                      borderColor: '#1E3E42',
                       borderRadius: 6,
                       fontSize: 12,
-                      color: '#2B170A',
+                      color: '#ECF4F2',
                     }}
+                    itemStyle={{ color: '#ECF4F2' }}
+                    labelStyle={{ color: '#A3BEB9' }}
                     labelFormatter={(h) => `Hora: ${formatHourLabel(Number(h))}`}
                     formatter={(val, name) => [Number(val).toFixed(4), String(name)]}
                   />
@@ -612,8 +614,8 @@ export function ActivityTab({ records, speciesCatalog, eventMode }: ActivityTabP
                     dataKey="overlap"
                     name="Solapamiento"
                     stroke="none"
-                    fill="#4A2810"
-                    fillOpacity={0.14}
+                    fill="#2AD4C5"
+                    fillOpacity={0.18}
                     isAnimationActive={false}
                   />
                   <Line
@@ -701,7 +703,7 @@ export function ActivityTab({ records, speciesCatalog, eventMode }: ActivityTabP
                   ))}
                 </div>
                 {overlayHuman && threatHours.human.length > 0 && (
-                  <div className="relative h-4 rounded-[3px] overflow-hidden" style={{ backgroundColor: 'rgba(159, 34, 34, 0.1)' }}>
+                  <div className="relative h-4 rounded-[3px] overflow-hidden" style={{ backgroundColor: 'rgba(248, 113, 113, 0.14)' }}>
                     {threatHours.human.map((h, i) => (
                       <span
                         key={`h-${i}`}
@@ -713,7 +715,7 @@ export function ActivityTab({ records, speciesCatalog, eventMode }: ActivityTabP
                   </div>
                 )}
                 {overlayDog && threatHours.dog.length > 0 && (
-                  <div className="relative h-4 rounded-[3px] overflow-hidden" style={{ backgroundColor: 'rgba(180, 83, 9, 0.12)' }}>
+                  <div className="relative h-4 rounded-[3px] overflow-hidden" style={{ backgroundColor: 'rgba(251, 146, 60, 0.14)' }}>
                     {threatHours.dog.map((h, i) => (
                       <span
                         key={`d-${i}`}
@@ -725,7 +727,7 @@ export function ActivityTab({ records, speciesCatalog, eventMode }: ActivityTabP
                   </div>
                 )}
                 {overlayCat && threatHours.cat.length > 0 && (
-                  <div className="relative h-4 rounded-[3px] overflow-hidden" style={{ backgroundColor: 'rgba(109, 40, 217, 0.12)' }}>
+                  <div className="relative h-4 rounded-[3px] overflow-hidden" style={{ backgroundColor: 'rgba(192, 132, 252, 0.14)' }}>
                     {threatHours.cat.map((h, i) => (
                       <span
                         key={`c-${i}`}

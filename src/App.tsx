@@ -69,12 +69,12 @@ export default function App() {
             <img
               src={LOGOS.jardinBotanico}
               alt="Logo Jardín Botánico Municipal Santa Cruz"
-              className="w-9 h-9 rounded-md object-cover border border-border-hairline shrink-0"
+              className="w-11 h-11 rounded-md object-cover border border-border-hairline shrink-0"
             />
             <img
               src={LOGOS.rie}
               alt="Logo Red de Información Ecológica"
-              className="w-9 h-9 rounded-full object-contain shrink-0"
+              className="w-11 h-11 rounded-full object-contain bg-[#ECF4F2]/95 p-0.5 shrink-0"
             />
             <span className="font-display text-base sm:text-lg font-bold tracking-tight text-rie-espresso whitespace-nowrap group-hover:text-rie-bark transition-colors">
               Jardín Botánico · RIE
@@ -106,7 +106,7 @@ export default function App() {
             <button
               onClick={() => data && exportCleanedCsv(data.records)}
               disabled={!data}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-rie-espresso hover:bg-rie-bark disabled:opacity-50 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-[#071416] bg-[#2AD4C5] hover:bg-[#53E2D5] disabled:opacity-50 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
               Exportar CSV
@@ -152,7 +152,7 @@ export default function App() {
                 <button
                   onClick={() => setIncludeHumans(false)}
                   className={`px-2.5 py-1 rounded text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    !includeHumans ? 'bg-rie-espresso text-white' : 'text-ink-secondary hover:text-ink-primary'
+                    !includeHumans ? 'bg-[#2AD4C5] text-[#071416] font-semibold' : 'text-ink-secondary hover:text-ink-primary'
                   }`}
                 >
                   Solo fauna silvestre
@@ -160,7 +160,7 @@ export default function App() {
                 <button
                   onClick={() => setIncludeHumans(true)}
                   className={`px-2.5 py-1 rounded text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    includeHumans ? 'bg-rie-espresso text-white' : 'text-ink-secondary hover:text-ink-primary'
+                    includeHumans ? 'bg-[#2AD4C5] text-[#071416] font-semibold' : 'text-ink-secondary hover:text-ink-primary'
                   }`}
                 >
                   Con humanos y domésticos
@@ -187,7 +187,7 @@ export default function App() {
                     onClick={() => setEventMode(opt.key)}
                     className={`px-2.5 py-1 rounded text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       eventMode === opt.key
-                        ? 'bg-rie-espresso text-white'
+                        ? 'bg-[#2AD4C5] text-[#071416] font-semibold'
                         : 'text-ink-secondary hover:text-ink-primary'
                     }`}
                   >
@@ -223,7 +223,7 @@ export default function App() {
             <p className="text-sm text-ink-secondary">{error}</p>
             <button
               onClick={() => void fetchData()}
-              className="px-4 py-2 text-xs font-medium text-white bg-rie-espresso rounded-md hover:bg-rie-bark transition-colors cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold text-[#071416] bg-[#2AD4C5] rounded-md hover:bg-[#53E2D5] transition-colors cursor-pointer"
             >
               Reintentar
             </button>
@@ -299,16 +299,21 @@ export default function App() {
             <img
               src={LOGOS.jardinBotanico}
               alt="Jardín Botánico Municipal Santa Cruz"
-              className="w-8 h-8 rounded object-cover border border-border-hairline shrink-0"
+              className="w-10 h-10 rounded object-cover border border-border-hairline shrink-0"
             />
             <img
               src={LOGOS.rie}
               alt="Red de Información Ecológica"
-              className="w-8 h-8 rounded-full object-contain shrink-0"
+              className="w-10 h-10 rounded-full object-contain bg-[#ECF4F2]/95 p-0.5 shrink-0"
             />
-            <span className="text-ink-secondary font-medium">
-              Jardín Botánico Municipal · Red de Información Ecológica (RIE)
-            </span>
+            <div className="flex flex-col">
+              <span className="text-ink-secondary font-medium">
+                Jardín Botánico Municipal · Red de Información Ecológica (RIE)
+              </span>
+              <span className="text-[11px] text-ink-muted">
+                Rosely Lijerón, Adalberto A. Rojas Llanos &amp; Franco O. Echenique-Robles
+              </span>
+            </div>
           </div>
           <span className="font-mono text-center sm:text-right">
             {data

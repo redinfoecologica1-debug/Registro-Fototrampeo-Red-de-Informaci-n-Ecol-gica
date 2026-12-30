@@ -89,9 +89,9 @@ const DATASET_SHORT: Record<DatasetKey, string> = {
 };
 
 const DATASET_COLORS: Record<DatasetKey, string> = {
-  humeda: '#1B5E42',
-  seca: '#B8731E',
-  dosel: '#2E5A68',
+  humeda: '#2AD4C5',
+  seca: '#F5A623',
+  dosel: '#60A5FA',
 };
 
 const HABITAT_OPTIONS: ('Todos' | HabitatGroup)[] = [
@@ -582,7 +582,7 @@ export function StationEffectivenessTab({
                   key={key}
                   onClick={() => setScope(key)}
                   className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    active ? 'bg-rie-espresso text-white' : 'text-ink-secondary hover:text-ink-primary'
+                    active ? 'bg-[#2AD4C5] text-[#071416] font-semibold' : 'text-ink-secondary hover:text-ink-primary'
                   }`}
                 >
                   {key === 'general' ? 'General' : DATASET_SHORT[key]}
@@ -678,7 +678,7 @@ export function StationEffectivenessTab({
                     onClick={() => setCompositionMode('pct')}
                     className={`px-2.5 py-1 text-xs font-medium rounded cursor-pointer transition-colors ${
                       compositionMode === 'pct'
-                        ? 'bg-rie-espresso text-white'
+                        ? 'bg-[#2AD4C5] text-[#071416] font-semibold'
                         : 'text-ink-secondary hover:text-ink-primary'
                     }`}
                   >
@@ -688,7 +688,7 @@ export function StationEffectivenessTab({
                     onClick={() => setCompositionMode('abs')}
                     className={`px-2.5 py-1 text-xs font-medium rounded cursor-pointer transition-colors ${
                       compositionMode === 'abs'
-                        ? 'bg-rie-espresso text-white'
+                        ? 'bg-[#2AD4C5] text-[#071416] font-semibold'
                         : 'text-ink-secondary hover:text-ink-primary'
                     }`}
                   >
@@ -704,26 +704,32 @@ export function StationEffectivenessTab({
                     layout="vertical"
                     margin={{ top: 4, right: 16, left: 10, bottom: 4 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E8DFC8" horizontal={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#1E3E42" horizontal={false} />
                     <XAxis
                       type="number"
                       domain={compositionMode === 'pct' ? [0, 100] : [0, 'auto']}
-                      tick={{ fontSize: 11, fill: '#5C3B22' }}
+                      tick={{ fontSize: 11, fill: '#A3BEB9' }}
+                      axisLine={{ stroke: '#1E3E42' }}
                       tickFormatter={(v) => (compositionMode === 'pct' ? `${v}%` : String(v))}
                     />
                     <YAxis
                       type="category"
                       dataKey="name"
                       width={78}
-                      tick={{ fontSize: 11, fill: '#2B170A' }}
+                      tick={{ fontSize: 11, fill: '#ECF4F2' }}
+                      axisLine={{ stroke: '#1E3E42' }}
                     />
                     <Tooltip
+                      cursor={{ fill: '#132B2E' }}
                       contentStyle={{
-                        backgroundColor: '#FFFFFF',
-                        borderColor: '#DFD5BC',
+                        backgroundColor: '#0D1F22',
+                        borderColor: '#1E3E42',
                         borderRadius: '6px',
                         fontSize: '12px',
+                        color: '#ECF4F2',
                       }}
+                      itemStyle={{ color: '#ECF4F2' }}
+                      labelStyle={{ color: '#A3BEB9' }}
                       formatter={(val: unknown, name: unknown) => {
                         const labelMap: Record<string, string> = {
                           fauna: 'Con fauna',
@@ -739,7 +745,7 @@ export function StationEffectivenessTab({
                       }}
                     />
                     <Legend
-                      wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }}
+                      wrapperStyle={{ fontSize: '11px', paddingTop: '8px', color: '#A3BEB9' }}
                       formatter={(value) => {
                         const map: Record<string, string> = {
                           fauna: 'Con fauna',
@@ -750,10 +756,10 @@ export function StationEffectivenessTab({
                         return map[value] ?? value;
                       }}
                     />
-                    <Bar dataKey="fauna" stackId="a" fill="#1B5E42" />
-                    <Bar dataKey="vacio" stackId="a" fill="#D49A3A" />
-                    <Bar dataKey="incierto" stackId="a" fill="#8B4A1E" />
-                    <Bar dataKey="setup" stackId="a" fill="#BDB09A" radius={[0, 3, 3, 0]} />
+                    <Bar dataKey="fauna" stackId="a" fill="#2AD4C5" />
+                    <Bar dataKey="vacio" stackId="a" fill="#F5A623" />
+                    <Bar dataKey="incierto" stackId="a" fill="#F87171" />
+                    <Bar dataKey="setup" stackId="a" fill="#355457" radius={[0, 3, 3, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -789,10 +795,11 @@ export function StationEffectivenessTab({
                     layout="vertical"
                     margin={{ top: 4, right: 20, left: 10, bottom: 4 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E8DFC8" horizontal={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#1E3E42" horizontal={false} />
                     <XAxis
                       type="number"
-                      tick={{ fontSize: 11, fill: '#5C3B22' }}
+                      tick={{ fontSize: 11, fill: '#A3BEB9' }}
+                      axisLine={{ stroke: '#1E3E42' }}
                       tickFormatter={(v) =>
                         rankMetric === 'captureSuccessPct' || rankMetric === 'emptyPct'
                           ? `${v}%`
@@ -803,15 +810,20 @@ export function StationEffectivenessTab({
                       type="category"
                       dataKey="name"
                       width={78}
-                      tick={{ fontSize: 11, fill: '#2B170A' }}
+                      tick={{ fontSize: 11, fill: '#ECF4F2' }}
+                      axisLine={{ stroke: '#1E3E42' }}
                     />
                     <Tooltip
+                      cursor={{ fill: '#132B2E' }}
                       contentStyle={{
-                        backgroundColor: '#FFFFFF',
-                        borderColor: '#DFD5BC',
+                        backgroundColor: '#0D1F22',
+                        borderColor: '#1E3E42',
                         borderRadius: '6px',
                         fontSize: '12px',
+                        color: '#ECF4F2',
                       }}
+                      itemStyle={{ color: '#ECF4F2' }}
+                      labelStyle={{ color: '#A3BEB9' }}
                       formatter={(val: unknown) => {
                         const v = Number(val);
                         const suffix =
@@ -863,7 +875,7 @@ export function StationEffectivenessTab({
                   onClick={() => setScatterYMetric('rai100')}
                   className={`px-2.5 py-1 text-xs font-medium rounded cursor-pointer transition-colors ${
                     scatterYMetric === 'rai100'
-                      ? 'bg-rie-espresso text-white'
+                      ? 'bg-[#2AD4C5] text-[#071416] font-semibold'
                       : 'text-ink-secondary hover:text-ink-primary'
                   }`}
                 >
@@ -873,7 +885,7 @@ export function StationEffectivenessTab({
                   onClick={() => setScatterYMetric('speciesRichness')}
                   className={`px-2.5 py-1 text-xs font-medium rounded cursor-pointer transition-colors ${
                     scatterYMetric === 'speciesRichness'
-                      ? 'bg-rie-espresso text-white'
+                      ? 'bg-[#2AD4C5] text-[#071416] font-semibold'
                       : 'text-ink-secondary hover:text-ink-primary'
                   }`}
                 >
@@ -885,24 +897,26 @@ export function StationEffectivenessTab({
             <div className="w-full h-[340px]">
               <ResponsiveContainer width="100%" height="100%">
                 <ScatterChart margin={{ top: 12, right: 24, bottom: 20, left: 10 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E8DFC8" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1E3E42" />
                   <XAxis
                     type="number"
                     dataKey="x"
                     name="Días-trampa"
-                    tick={{ fontSize: 11, fill: '#5C3B22' }}
+                    tick={{ fontSize: 11, fill: '#A3BEB9' }}
+                    axisLine={{ stroke: '#1E3E42' }}
                     label={{
                       value: 'Días-trampa efectivos',
                       position: 'insideBottom',
                       offset: -10,
-                      style: { fontSize: 11, fill: '#5C3B22' },
+                      style: { fontSize: 11, fill: '#6F918B' },
                     }}
                   />
                   <YAxis
                     type="number"
                     dataKey="y"
                     name={scatterYMetric === 'speciesRichness' ? 'Riqueza' : 'RAI'}
-                    tick={{ fontSize: 11, fill: '#5C3B22' }}
+                    tick={{ fontSize: 11, fill: '#A3BEB9' }}
+                    axisLine={{ stroke: '#1E3E42' }}
                     label={{
                       value:
                         scatterYMetric === 'speciesRichness'
@@ -910,24 +924,24 @@ export function StationEffectivenessTab({
                           : 'RAI (registros / 100 d-t)',
                       angle: -90,
                       position: 'insideLeft',
-                      style: { fontSize: 11, fill: '#5C3B22' },
+                      style: { fontSize: 11, fill: '#6F918B' },
                     }}
                   />
                   <ZAxis type="number" dataKey="z" range={[60, 420]} name="Evaluables" />
                   <ReferenceLine
                     x={kpis.medTrapDays}
-                    stroke="#8B4A1E"
+                    stroke="#6F918B"
                     strokeDasharray="4 4"
-                    strokeOpacity={0.55}
+                    strokeOpacity={0.7}
                   />
                   <ReferenceLine
                     y={scatterYMetric === 'speciesRichness' ? kpis.medSpecies : kpis.medRai}
-                    stroke="#8B4A1E"
+                    stroke="#6F918B"
                     strokeDasharray="4 4"
-                    strokeOpacity={0.55}
+                    strokeOpacity={0.7}
                   />
                   <Tooltip
-                    cursor={{ strokeDasharray: '3 3', stroke: '#8B4A1E' }}
+                    cursor={{ strokeDasharray: '3 3', stroke: '#2AD4C5' }}
                     content={({ active, payload }) => {
                       if (!active || !payload?.length) return null;
                       const pt = payload[0].payload as {
@@ -941,7 +955,7 @@ export function StationEffectivenessTab({
                         filteredRecords: number;
                       };
                       return (
-                        <div className="bg-surface border border-border-hairline rounded-md p-3 shadow-sm text-xs space-y-1">
+                        <div className="bg-surface border border-border-hairline rounded-md p-3 shadow-md text-xs space-y-1">
                           <p className="font-display font-semibold text-rie-espresso">
                             {pt.name} · {pt.datasetLabel} ({pt.habitat})
                           </p>
@@ -961,15 +975,15 @@ export function StationEffectivenessTab({
                       );
                     }}
                   />
-                  <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '10px' }} />
+                  <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '10px', color: '#A3BEB9' }} />
                   {scatterGroups.humeda.length > 0 && (
-                    <Scatter name="Época Húmeda" data={scatterGroups.humeda} fill="#1B5E42" fillOpacity={0.85} />
+                    <Scatter name="Época Húmeda" data={scatterGroups.humeda} fill="#2AD4C5" fillOpacity={0.9} />
                   )}
                   {scatterGroups.seca.length > 0 && (
-                    <Scatter name="Época Seca" data={scatterGroups.seca} fill="#B8731E" fillOpacity={0.85} />
+                    <Scatter name="Época Seca" data={scatterGroups.seca} fill="#F5A623" fillOpacity={0.9} />
                   )}
                   {scatterGroups.dosel.length > 0 && (
-                    <Scatter name="Dosel" data={scatterGroups.dosel} fill="#2E5A68" fillOpacity={0.9} />
+                    <Scatter name="Dosel" data={scatterGroups.dosel} fill="#60A5FA" fillOpacity={0.9} />
                   )}
                 </ScatterChart>
               </ResponsiveContainer>

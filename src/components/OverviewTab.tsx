@@ -10,7 +10,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { ChevronDown, ChevronUp, Info, Search } from 'lucide-react';
+import { ChevronDown, ChevronUp, Info, Search, Users } from 'lucide-react';
 import type {
   CameraRecord,
   CampaignSummary,
@@ -34,16 +34,22 @@ interface OverviewTabProps {
 }
 
 const TAXON_COLORS: Record<TaxonGroup, string> = {
-  Mamíferos: '#4A2810', // RIE espresso
-  Aves: '#1B5E42', // Jardín Botánico green
-  Reptiles: '#B8731E', // RIE golden ochre
+  Mamíferos: '#2AD4C5', // Luminous aqua-teal (matching hero video)
+  Aves: '#F5A623', // Glowing amber-gold
+  Reptiles: '#A78BFA', // Soft violet
 };
 
 const DATASET_COLORS = {
-  humeda: '#1B5E42',
-  seca: '#B8731E',
-  dosel: '#2E5A68',
+  humeda: '#2AD4C5',
+  seca: '#F5A623',
+  dosel: '#60A5FA',
 };
+
+const HERO_VIDEO_URL =
+  '/assets/aistudio/RIE_Curva_acumulacion_fototrampeo_propio_2026_e258ff27.mp4';
+
+const PORTAL_AUTHORS =
+  'Rosely Lijerón, Adalberto A. Rojas Llanos & Franco O. Echenique-Robles';
 
 export function OverviewTab({
   records,
@@ -218,88 +224,153 @@ export function OverviewTab({
 
   return (
     <div className="space-y-8">
-      {/* Editorial overview header with dual institutional logos */}
-      <section className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 pb-6 border-b border-border-hairline">
-        <div className="max-w-3xl">
-          <p className="text-xs font-mono text-ink-muted mb-2">
-            Santa Cruz de la Sierra, Bolivia · {kml.areaHa.toFixed(2).replace('.', ',')} ha · Sotobosque y dosel
-          </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-rie-espresso [text-wrap:balance]">
-            Portal de fauna del Jardín Botánico Municipal
-          </h1>
-          <p className="mt-2 text-sm text-ink-secondary leading-relaxed">
-            Base de datos completa de monitoreo con cámaras trampa: {campaigns[0]?.stationCount ?? 11} estaciones en época húmeda, {campaigns[1]?.stationCount ?? 13} en época seca y 1 estación de dosel (BOT5).
-          </p>
-        </div>
+      {/* Hero showcase: larger institutional logos, authors panel, enlarged KPIs + autoplaying accumulation video */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch pb-6 border-b border-border-hairline">
+        {/* Left column: Logos, Title, Authors & 2×2 Enlarged Initial KPIs */}
+        <div className="lg:col-span-7 xl:col-span-8 flex flex-col justify-between gap-6">
+          <div className="space-y-5">
+            {/* Larger dual institutional logo lockup */}
+            <div className="flex flex-wrap items-center gap-5 bg-surface border border-border-hairline rounded-md px-5 py-4">
+              <div className="flex items-center gap-4 shrink-0">
+                <img
+                  src={LOGOS.jardinBotanico}
+                  alt="Jardín Botánico Municipal Santa Cruz"
+                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-lg object-cover border border-border-hairline shadow-xs shrink-0"
+                />
+                <div className="h-16 sm:h-20 w-px bg-border-hairline shrink-0" aria-hidden="true" />
+                <img
+                  src={LOGOS.rie}
+                  alt="Red de Información Ecológica"
+                  className="w-20 h-20 sm:w-24 sm:h-24 rounded-full object-contain bg-[#ECF4F2]/95 p-1.5 shrink-0"
+                />
+              </div>
+              <div className="min-w-[200px] flex-1">
+                <p className="text-xs font-mono text-ink-muted mb-1">
+                  Santa Cruz de la Sierra, Bolivia · {kml.areaHa.toFixed(2).replace('.', ',')} ha · Sotobosque y dosel
+                </p>
+                <h1 className="font-display text-2xl sm:text-3xl xl:text-[2.15rem] font-bold tracking-tight text-rie-espresso leading-tight [text-wrap:balance]">
+                  Portal de fauna del Jardín Botánico Municipal
+                </h1>
+              </div>
+            </div>
 
-        <div className="flex items-center gap-4 shrink-0 bg-surface border border-border-hairline rounded-md px-4 py-3">
-          <img
-            src={LOGOS.jardinBotanico}
-            alt="Jardín Botánico Municipal Santa Cruz"
-            className="w-16 h-16 rounded-md object-cover border border-border-hairline shrink-0"
-          />
-          <div className="h-12 w-px bg-border-hairline shrink-0" aria-hidden="true" />
-          <img
-            src={LOGOS.rie}
-            alt="Red de Información Ecológica"
-            className="w-16 h-16 rounded-full object-contain shrink-0"
-          />
-        </div>
-      </section>
+            <p className="text-sm sm:text-[15px] text-ink-secondary leading-relaxed">
+              Base de datos completa de monitoreo con cámaras trampa: {campaigns[0]?.stationCount ?? 11} estaciones en época húmeda, {campaigns[1]?.stationCount ?? 13} en época seca y 1 estación de dosel (BOT5).
+            </p>
 
-      {/* Primary KPI row */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-surface border border-border-hairline rounded-md p-5">
-          <div className="text-xs text-ink-muted font-medium">Esfuerzo total de muestreo</div>
-          <div className="mt-2 flex items-baseline gap-1.5">
-            <span className="text-3xl font-mono font-semibold tabular-nums text-rie-espresso">
-              {totalTrapDays.toFixed(1).replace('.', ',')}
-            </span>
-            <span className="text-xs font-mono text-ink-muted">días-trampa</span>
+            {/* Authors credit window */}
+            <div className="bg-surface border border-border-hairline border-l-4 border-l-rie-bark rounded-md px-4 py-3 flex items-start sm:items-center gap-3">
+              <div className="w-9 h-9 rounded-full bg-surface-subtle border border-border-hairline flex items-center justify-center shrink-0">
+                <Users className="w-4 h-4 text-rie-bark" aria-hidden="true" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[11px] font-mono uppercase tracking-wider text-ink-muted">
+                  Autores
+                </p>
+                <p className="font-display text-sm sm:text-[15px] font-semibold text-rie-espresso leading-snug">
+                  {PORTAL_AUTHORS}
+                </p>
+              </div>
+            </div>
           </div>
-          <p className="mt-2 text-xs text-ink-secondary tabular-nums">
-            {uniqueStationCount} estaciones únicas · {stations.length} despliegues
-          </p>
+
+          {/* Enlarged 2×2 Primary KPI Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="bg-surface border border-border-hairline rounded-md p-6">
+              <div className="text-xs sm:text-sm text-ink-muted font-medium">
+                Esfuerzo total de muestreo
+              </div>
+              <div className="mt-2.5 flex items-baseline gap-2">
+                <span className="text-4xl font-mono font-bold tabular-nums text-rie-espresso">
+                  {totalTrapDays.toFixed(1).replace('.', ',')}
+                </span>
+                <span className="text-sm font-mono text-ink-muted">días-trampa</span>
+              </div>
+              <p className="mt-2 text-xs sm:text-sm text-ink-secondary tabular-nums">
+                {uniqueStationCount} estaciones únicas · {stations.length} despliegues
+              </p>
+            </div>
+
+            <div className="bg-surface border border-border-hairline rounded-md p-6">
+              <div className="text-xs sm:text-sm text-ink-muted font-medium">
+                Videos evaluables
+              </div>
+              <div className="mt-2.5 flex items-baseline gap-2">
+                <span className="text-4xl font-mono font-bold tabular-nums text-rie-espresso">
+                  {totalEvaluables.toLocaleString('es-BO')}
+                </span>
+                <span className="text-sm font-mono text-ink-muted">
+                  / {totalVideos.toLocaleString('es-BO')}
+                </span>
+              </div>
+              <p className="mt-2 text-xs sm:text-sm text-ink-secondary tabular-nums">
+                {totalFaunaVideos.toLocaleString('es-BO')} con fauna (
+                {totalEvaluables > 0
+                  ? ((totalFaunaVideos / totalEvaluables) * 100).toFixed(1).replace('.', ',')
+                  : '0'}
+                %)
+              </p>
+            </div>
+
+            <div className="bg-surface border border-border-hairline rounded-md p-6">
+              <div className="text-xs sm:text-sm text-ink-muted font-medium">
+                Riqueza total de especies
+              </div>
+              <div className="mt-2.5 flex items-baseline gap-2">
+                <span className="text-4xl font-mono font-bold tabular-nums text-forest">
+                  {speciesByScope.total}
+                </span>
+                <span className="text-sm font-mono text-ink-muted">
+                  {includeHumans ? 'taxones totales' : 'taxones silvestres'}
+                </span>
+              </div>
+              <p className="mt-2 text-xs sm:text-sm text-ink-secondary tabular-nums">
+                Húmeda {speciesByScope.humeda} · Seca {speciesByScope.seca} · Dosel {speciesByScope.dosel}
+              </p>
+            </div>
+
+            <div className="bg-surface border border-border-hairline rounded-md p-6">
+              <div className="text-xs sm:text-sm text-ink-muted font-medium">
+                Detecciones analizadas
+              </div>
+              <div className="mt-2.5 flex items-baseline gap-2">
+                <span className="text-4xl font-mono font-bold tabular-nums text-rie-bark">
+                  {totalActiveDetections.toLocaleString('es-BO')}
+                </span>
+                <span className="text-sm font-mono text-ink-muted">
+                  {eventLabel.toLowerCase()}
+                </span>
+              </div>
+              <p className="mt-2 text-xs sm:text-sm text-ink-secondary tabular-nums">
+                Amenazas: {threatSummary.h} hum. · {threatSummary.d} perros · {threatSummary.c} gatos
+              </p>
+            </div>
+          </div>
         </div>
 
-        <div className="bg-surface border border-border-hairline rounded-md p-5">
-          <div className="text-xs text-ink-muted font-medium">Videos evaluables</div>
-          <div className="mt-2 flex items-baseline gap-1.5">
-            <span className="text-3xl font-mono font-semibold tabular-nums text-rie-espresso">
-              {totalEvaluables.toLocaleString('es-BO')}
+        {/* Right column: Autoplaying vertical species accumulation video */}
+        <div className="lg:col-span-5 xl:col-span-4 flex flex-col bg-surface border border-border-hairline rounded-md overflow-hidden">
+          <div className="px-4 py-2.5 bg-surface-subtle/80 border-b border-border-hairline flex items-center justify-between gap-2">
+            <span className="font-display text-xs font-semibold text-rie-espresso">
+              Curva animada de acumulación · 2026
             </span>
-            <span className="text-xs font-mono text-ink-muted">/ {totalVideos.toLocaleString('es-BO')}</span>
+            <span className="text-[11px] font-mono text-ink-muted">RIE</span>
           </div>
-          <p className="mt-2 text-xs text-ink-secondary tabular-nums">
-            {totalFaunaVideos.toLocaleString('es-BO')} con fauna ({totalEvaluables > 0 ? ((totalFaunaVideos / totalEvaluables) * 100).toFixed(1).replace('.', ',') : '0'}%)
-          </p>
-        </div>
-
-        <div className="bg-surface border border-border-hairline rounded-md p-5">
-          <div className="text-xs text-ink-muted font-medium">Riqueza total de especies</div>
-          <div className="mt-2 flex items-baseline gap-1.5">
-            <span className="text-3xl font-mono font-semibold tabular-nums text-rie-espresso">
-              {speciesByScope.total}
-            </span>
-            <span className="text-xs font-mono text-ink-muted">
-              {includeHumans ? 'taxones totales' : 'taxones silvestres'}
-            </span>
+          <div className="flex-1 bg-[#071416] flex items-center justify-center p-2">
+            <video
+              src={HERO_VIDEO_URL}
+              autoPlay
+              loop
+              muted
+              playsInline
+              controls
+              preload="metadata"
+              aria-label="Video animado de acumulación de especies en el Jardín Botánico 2026"
+              className="w-full max-w-[330px] aspect-[9/16] max-h-[580px] object-contain rounded-sm"
+            />
           </div>
-          <p className="mt-2 text-xs text-ink-secondary tabular-nums">
-            Húmeda {speciesByScope.humeda} · Seca {speciesByScope.seca} · Dosel {speciesByScope.dosel}
-          </p>
-        </div>
-
-        <div className="bg-surface border border-border-hairline rounded-md p-5">
-          <div className="text-xs text-ink-muted font-medium">Detecciones analizadas</div>
-          <div className="mt-2 flex items-baseline gap-1.5">
-            <span className="text-3xl font-mono font-semibold tabular-nums text-rie-espresso">
-              {totalActiveDetections.toLocaleString('es-BO')}
-            </span>
-            <span className="text-xs font-mono text-ink-muted">{eventLabel.toLowerCase()}</span>
-          </div>
-          <p className="mt-2 text-xs text-ink-secondary tabular-nums">
-            Amenazas: {threatSummary.h} hum. · {threatSummary.d} perros · {threatSummary.c} gatos
+          <p className="px-4 py-2.5 text-[11px] text-ink-muted bg-canvas/70 border-t border-border-hairline leading-snug">
+            Reproducción automática en silencio. Usa los controles del reproductor para activar el audio o pausar.
           </p>
         </div>
       </section>
@@ -442,27 +513,29 @@ export function OverviewTab({
           <div className="flex-1 min-h-[240px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={effortChartData} margin={{ top: 8, right: 16, left: -8, bottom: 8 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E8E0CC" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#1E3E42" vertical={false} />
                 <XAxis
                   dataKey="name"
-                  tick={{ fontSize: 12, fill: '#5C3B22' }}
-                  axisLine={{ stroke: '#DFD5BC' }}
+                  tick={{ fontSize: 12, fill: '#A3BEB9' }}
+                  axisLine={{ stroke: '#1E3E42' }}
                   tickLine={false}
                 />
                 <YAxis
-                  tick={{ fontSize: 12, fill: '#7A5C43' }}
+                  tick={{ fontSize: 12, fill: '#6F918B' }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <Tooltip
-                  cursor={{ fill: '#F2ECDC' }}
+                  cursor={{ fill: '#132B2E' }}
                   contentStyle={{
-                    backgroundColor: '#FFFFFF',
-                    borderColor: '#DFD5BC',
+                    backgroundColor: '#0D1F22',
+                    borderColor: '#1E3E42',
                     borderRadius: 6,
                     fontSize: 12,
-                    color: '#2B170A',
+                    color: '#ECF4F2',
                   }}
+                  itemStyle={{ color: '#ECF4F2' }}
+                  labelStyle={{ color: '#A3BEB9' }}
                   formatter={(value) => [`${Number(value).toFixed(1).replace('.', ',')} días`, 'Esfuerzo']}
                 />
                 <Bar dataKey="diasTrampa" radius={[4, 4, 0, 0]} maxBarSize={64}>
@@ -614,30 +687,32 @@ export function OverviewTab({
           <div className="flex-1 min-h-[270px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={speciesChartData} margin={{ top: 8, right: 16, left: -8, bottom: 8 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E8E0CC" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#1E3E42" vertical={false} />
                 <XAxis
                   dataKey="estrato"
-                  tick={{ fontSize: 12, fill: '#5C3B22' }}
-                  axisLine={{ stroke: '#DFD5BC' }}
+                  tick={{ fontSize: 12, fill: '#A3BEB9' }}
+                  axisLine={{ stroke: '#1E3E42' }}
                   tickLine={false}
                 />
                 <YAxis
                   allowDecimals={false}
-                  tick={{ fontSize: 12, fill: '#7A5C43' }}
+                  tick={{ fontSize: 12, fill: '#6F918B' }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <Tooltip
-                  cursor={{ fill: '#F2ECDC' }}
+                  cursor={{ fill: '#132B2E' }}
                   contentStyle={{
-                    backgroundColor: '#FFFFFF',
-                    borderColor: '#DFD5BC',
+                    backgroundColor: '#0D1F22',
+                    borderColor: '#1E3E42',
                     borderRadius: 6,
                     fontSize: 12,
-                    color: '#2B170A',
+                    color: '#ECF4F2',
                   }}
+                  itemStyle={{ color: '#ECF4F2' }}
+                  labelStyle={{ color: '#A3BEB9' }}
                 />
-                <Legend wrapperStyle={{ fontSize: 12, paddingTop: 10 }} iconType="square" />
+                <Legend wrapperStyle={{ fontSize: 12, paddingTop: 10, color: '#A3BEB9' }} iconType="square" />
                 <Bar dataKey="Mamíferos" stackId="a" fill={TAXON_COLORS['Mamíferos']} maxBarSize={58} />
                 <Bar dataKey="Aves" stackId="a" fill={TAXON_COLORS['Aves']} maxBarSize={58} />
                 <Bar
@@ -685,7 +760,7 @@ export function OverviewTab({
                   onClick={() => setTaxonFilter(g)}
                   className={`px-2.5 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     taxonFilter === g
-                      ? 'bg-surface text-rie-espresso shadow-sm font-semibold'
+                      ? 'bg-[#2AD4C5] text-[#071416] font-semibold'
                       : 'text-ink-secondary hover:text-ink-primary'
                   }`}
                 >
@@ -764,19 +839,19 @@ export function OverviewTab({
                     </td>
                     <td
                       className="py-2.5 px-2 text-right font-mono tabular-nums"
-                      style={{ color: s.humedaRecords > 0 ? DATASET_COLORS.humeda : '#C9BCA1' }}
+                      style={{ color: s.humedaRecords > 0 ? DATASET_COLORS.humeda : '#355457' }}
                     >
                       {s.humedaRecords}
                     </td>
                     <td
                       className="py-2.5 px-2 text-right font-mono tabular-nums"
-                      style={{ color: s.secaRecords > 0 ? DATASET_COLORS.seca : '#C9BCA1' }}
+                      style={{ color: s.secaRecords > 0 ? DATASET_COLORS.seca : '#355457' }}
                     >
                       {s.secaRecords}
                     </td>
                     <td
                       className="py-2.5 px-2 text-right font-mono tabular-nums"
-                      style={{ color: s.doselRecords > 0 ? DATASET_COLORS.dosel : '#C9BCA1' }}
+                      style={{ color: s.doselRecords > 0 ? DATASET_COLORS.dosel : '#355457' }}
                     >
                       {s.doselRecords}
                     </td>

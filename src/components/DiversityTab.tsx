@@ -38,10 +38,10 @@ const SCOPE_LABELS: Record<ScopeKey, string> = {
 };
 
 const SCOPE_COLORS: Record<ScopeKey, string> = {
-  general: '#4A2810', // RIE espresso
-  humeda: '#1B5E42', // Botanical green
-  seca: '#B8731E', // RIE golden ochre
-  dosel: '#2E5A68', // Slate forest teal
+  general: '#ECF4F2', // Crisp ivory
+  humeda: '#2AD4C5', // Luminous aqua-teal
+  seca: '#F5A623', // Glowing amber-gold
+  dosel: '#60A5FA', // Sky-blue
 };
 
 export function DiversityTab({ records, includeHumans, eventMode }: DiversityTabProps) {
@@ -161,7 +161,7 @@ export function DiversityTab({ records, includeHumans, eventMode }: DiversityTab
               onClick={() => setActiveScope(key)}
               className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeScope === key
-                  ? 'bg-surface text-rie-espresso shadow-sm font-semibold'
+                  ? 'bg-[#2AD4C5] text-[#071416] font-semibold'
                   : 'text-ink-secondary hover:text-ink-primary'
               }`}
             >
@@ -262,32 +262,34 @@ export function DiversityTab({ records, includeHumans, eventMode }: DiversityTab
           <div className="flex-1 min-h-[260px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={hillChartData} margin={{ top: 8, right: 12, left: -12, bottom: 8 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E8E0CC" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#1E3E42" vertical={false} />
                 <XAxis
                   dataKey="estrato"
-                  tick={{ fontSize: 11, fill: '#5C3B22' }}
-                  axisLine={{ stroke: '#DFD5BC' }}
+                  tick={{ fontSize: 11, fill: '#A3BEB9' }}
+                  axisLine={{ stroke: '#1E3E42' }}
                   tickLine={false}
                 />
                 <YAxis
-                  tick={{ fontSize: 11, fill: '#7A5C43' }}
+                  tick={{ fontSize: 11, fill: '#6F918B' }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <Tooltip
-                  cursor={{ fill: '#F2ECDC' }}
+                  cursor={{ fill: '#132B2E' }}
                   contentStyle={{
-                    backgroundColor: '#FFFFFF',
-                    borderColor: '#DFD5BC',
+                    backgroundColor: '#0D1F22',
+                    borderColor: '#1E3E42',
                     borderRadius: 6,
                     fontSize: 12,
-                    color: '#2B170A',
+                    color: '#ECF4F2',
                   }}
+                  itemStyle={{ color: '#ECF4F2' }}
+                  labelStyle={{ color: '#A3BEB9' }}
                 />
-                <Legend wrapperStyle={{ fontSize: 11, paddingTop: 8 }} iconType="square" />
-                <Bar dataKey="q0 (Riqueza)" fill="#4A2810" radius={[3, 3, 0, 0]} maxBarSize={26} />
-                <Bar dataKey="q1 (exp H′)" fill="#1B5E42" radius={[3, 3, 0, 0]} maxBarSize={26} />
-                <Bar dataKey="q2 (1/D)" fill="#B8731E" radius={[3, 3, 0, 0]} maxBarSize={26} />
+                <Legend wrapperStyle={{ fontSize: 11, paddingTop: 8, color: '#A3BEB9' }} iconType="square" />
+                <Bar dataKey="q0 (Riqueza)" fill="#2AD4C5" radius={[3, 3, 0, 0]} maxBarSize={26} />
+                <Bar dataKey="q1 (exp H′)" fill="#F5A623" radius={[3, 3, 0, 0]} maxBarSize={26} />
+                <Bar dataKey="q2 (1/D)" fill="#A78BFA" radius={[3, 3, 0, 0]} maxBarSize={26} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -382,7 +384,7 @@ export function DiversityTab({ records, includeHumans, eventMode }: DiversityTab
               <button
                 onClick={() => setRankScale('log')}
                 className={`px-2.5 py-1 text-xs font-medium rounded transition-colors cursor-pointer ${
-                  rankScale === 'log' ? 'bg-surface text-rie-espresso shadow-sm font-semibold' : 'text-ink-secondary'
+                  rankScale === 'log' ? 'bg-[#2AD4C5] text-[#071416] font-semibold' : 'text-ink-secondary hover:text-ink-primary'
                 }`}
               >
                 Log₁₀ (%)
@@ -390,7 +392,7 @@ export function DiversityTab({ records, includeHumans, eventMode }: DiversityTab
               <button
                 onClick={() => setRankScale('linear')}
                 className={`px-2.5 py-1 text-xs font-medium rounded transition-colors cursor-pointer ${
-                  rankScale === 'linear' ? 'bg-surface text-rie-espresso shadow-sm font-semibold' : 'text-ink-secondary'
+                  rankScale === 'linear' ? 'bg-[#2AD4C5] text-[#071416] font-semibold' : 'text-ink-secondary hover:text-ink-primary'
                 }`}
               >
                 Lineal (%)
@@ -401,12 +403,12 @@ export function DiversityTab({ records, includeHumans, eventMode }: DiversityTab
           <div className="h-[300px]">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={activeRankChartData} margin={{ top: 10, right: 20, left: -6, bottom: 16 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E8E0CC" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#1E3E42" />
                 <XAxis
                   dataKey="rank"
-                  label={{ value: 'Rango de especie', position: 'insideBottom', offset: -10, fontSize: 11, fill: '#7A5C43' }}
-                  tick={{ fontSize: 11, fill: '#5C3B22' }}
-                  axisLine={{ stroke: '#DFD5BC' }}
+                  label={{ value: 'Rango de especie', position: 'insideBottom', offset: -10, fontSize: 11, fill: '#6F918B' }}
+                  tick={{ fontSize: 11, fill: '#A3BEB9' }}
+                  axisLine={{ stroke: '#1E3E42' }}
                   tickLine={false}
                 />
                 <YAxis
@@ -416,20 +418,22 @@ export function DiversityTab({ records, includeHumans, eventMode }: DiversityTab
                     position: 'insideLeft',
                     offset: 16,
                     fontSize: 11,
-                    fill: '#7A5C43',
+                    fill: '#6F918B',
                   }}
-                  tick={{ fontSize: 11, fill: '#7A5C43' }}
+                  tick={{ fontSize: 11, fill: '#6F918B' }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#FFFFFF',
-                    borderColor: '#DFD5BC',
+                    backgroundColor: '#0D1F22',
+                    borderColor: '#1E3E42',
                     borderRadius: 6,
                     fontSize: 12,
-                    color: '#2B170A',
+                    color: '#ECF4F2',
                   }}
+                  itemStyle={{ color: '#ECF4F2' }}
+                  labelStyle={{ color: '#A3BEB9' }}
                   formatter={(_val, _name, item) => {
                     const p = item.payload as { comun: string; especie: string; count: number; relAbundance: number };
                     return [`${p.count} reg. (${p.relAbundance.toFixed(1).replace('.', ',')}%)`, `${p.comun} · ${p.especie}`];
@@ -465,7 +469,7 @@ export function DiversityTab({ records, includeHumans, eventMode }: DiversityTab
               <button
                 onClick={() => setAccMode('rarefaction')}
                 className={`px-2.5 py-1 text-xs font-medium rounded transition-colors cursor-pointer ${
-                  accMode === 'rarefaction' ? 'bg-surface text-rie-espresso shadow-sm font-semibold' : 'text-ink-secondary'
+                  accMode === 'rarefaction' ? 'bg-[#2AD4C5] text-[#071416] font-semibold' : 'text-ink-secondary hover:text-ink-primary'
                 }`}
               >
                 Rarefacción
@@ -473,7 +477,7 @@ export function DiversityTab({ records, includeHumans, eventMode }: DiversityTab
               <button
                 onClick={() => setAccMode('temporal')}
                 className={`px-2.5 py-1 text-xs font-medium rounded transition-colors cursor-pointer ${
-                  accMode === 'temporal' ? 'bg-surface text-rie-espresso shadow-sm font-semibold' : 'text-ink-secondary'
+                  accMode === 'temporal' ? 'bg-[#2AD4C5] text-[#071416] font-semibold' : 'text-ink-secondary hover:text-ink-primary'
                 }`}
               >
                 Por fecha
@@ -497,7 +501,7 @@ export function DiversityTab({ records, includeHumans, eventMode }: DiversityTab
                       <stop offset="95%" stopColor={SCOPE_COLORS[activeScope]} stopOpacity={0.02} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E8E0CC" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1E3E42" />
                   <XAxis
                     dataKey="step"
                     label={{
@@ -505,26 +509,28 @@ export function DiversityTab({ records, includeHumans, eventMode }: DiversityTab
                       position: 'insideBottom',
                       offset: -10,
                       fontSize: 11,
-                      fill: '#7A5C43',
+                      fill: '#6F918B',
                     }}
-                    tick={{ fontSize: 11, fill: '#5C3B22' }}
-                    axisLine={{ stroke: '#DFD5BC' }}
+                    tick={{ fontSize: 11, fill: '#A3BEB9' }}
+                    axisLine={{ stroke: '#1E3E42' }}
                     tickLine={false}
                   />
                   <YAxis
                     domain={[0, Math.ceil(Math.max(current.metrics.chao1, current.metrics.q0Richness) * 1.08)]}
-                    tick={{ fontSize: 11, fill: '#7A5C43' }}
+                    tick={{ fontSize: 11, fill: '#6F918B' }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#FFFFFF',
-                      borderColor: '#DFD5BC',
+                      backgroundColor: '#0D1F22',
+                      borderColor: '#1E3E42',
                       borderRadius: 6,
                       fontSize: 12,
-                      color: '#2B170A',
+                      color: '#ECF4F2',
                     }}
+                    itemStyle={{ color: '#ECF4F2' }}
+                    labelStyle={{ color: '#A3BEB9' }}
                     formatter={(val) => [`${Number(val).toFixed(2).replace('.', ',')} tax.`, 'Riqueza']}
                     labelFormatter={(step, payload) => {
                       const row = payload?.[0]?.payload as { observedDate?: string } | undefined;
@@ -536,13 +542,13 @@ export function DiversityTab({ records, includeHumans, eventMode }: DiversityTab
                   />
                   <ReferenceLine
                     y={Number(current.metrics.chao1.toFixed(1))}
-                    stroke="#7A5C43"
+                    stroke="#6F918B"
                     strokeDasharray="4 4"
                     label={{
                       value: `Chao1: ${current.metrics.chao1.toFixed(1).replace('.', ',')}`,
                       position: 'insideTopRight',
                       fontSize: 10,
-                      fill: '#5C3B22',
+                      fill: '#A3BEB9',
                     }}
                   />
                   <Area
@@ -573,12 +579,12 @@ export function DiversityTab({ records, includeHumans, eventMode }: DiversityTab
         <div className="h-[280px]">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={combinedRankData} margin={{ top: 8, right: 20, left: -8, bottom: 16 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E8E0CC" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#1E3E42" />
               <XAxis
                 dataKey="rank"
-                label={{ value: 'Rango de especie', position: 'insideBottom', offset: -10, fontSize: 11, fill: '#7A5C43' }}
-                tick={{ fontSize: 11, fill: '#5C3B22' }}
-                axisLine={{ stroke: '#DFD5BC' }}
+                label={{ value: 'Rango de especie', position: 'insideBottom', offset: -10, fontSize: 11, fill: '#6F918B' }}
+                tick={{ fontSize: 11, fill: '#A3BEB9' }}
+                axisLine={{ stroke: '#1E3E42' }}
                 tickLine={false}
               />
               <YAxis
@@ -588,23 +594,25 @@ export function DiversityTab({ records, includeHumans, eventMode }: DiversityTab
                   position: 'insideLeft',
                   offset: 16,
                   fontSize: 11,
-                  fill: '#7A5C43',
+                  fill: '#6F918B',
                 }}
-                tick={{ fontSize: 11, fill: '#7A5C43' }}
+                tick={{ fontSize: 11, fill: '#6F918B' }}
                 axisLine={false}
                 tickLine={false}
               />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: '#FFFFFF',
-                  borderColor: '#DFD5BC',
+                  backgroundColor: '#0D1F22',
+                  borderColor: '#1E3E42',
                   borderRadius: 6,
                   fontSize: 12,
-                  color: '#2B170A',
+                  color: '#ECF4F2',
                 }}
+                itemStyle={{ color: '#ECF4F2' }}
+                labelStyle={{ color: '#A3BEB9' }}
                 labelFormatter={(r) => `Rango #${r}`}
               />
-              <Legend wrapperStyle={{ fontSize: 12, paddingTop: 10 }} />
+              <Legend wrapperStyle={{ fontSize: 12, paddingTop: 10, color: '#A3BEB9' }} />
               <Line
                 type="monotone"
                 dataKey="humedaVal"

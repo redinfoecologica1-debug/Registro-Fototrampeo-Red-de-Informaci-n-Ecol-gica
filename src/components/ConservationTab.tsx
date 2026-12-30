@@ -85,10 +85,10 @@ function SdMrvBadge({ entry }: { entry?: SdMrvPriorityEntry }) {
   return (
     <span
       title={`SD-MRV Santa Cruz · ${entry.group} · Posición #${entry.rank} de ${entry.groupTotal} · Puntaje ${entry.scorePct.toFixed(2)}%`}
-      className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[11px] font-semibold border rounded whitespace-nowrap bg-rie-espresso/8 text-rie-espresso border-rie-bark/30 tabular-nums"
+      className="inline-flex items-center gap-1.5 px-2 py-0.5 text-[11px] font-semibold border rounded whitespace-nowrap bg-[#2AD4C5]/12 text-[#2AD4C5] border-[#2AD4C5]/35 tabular-nums"
     >
       #{entry.rank}/{entry.groupTotal}
-      <span className="font-normal text-rie-bark">{entry.scorePct.toFixed(1)}%</span>
+      <span className="font-normal text-[#A3BEB9]">{entry.scorePct.toFixed(1)}%</span>
     </span>
   );
 }
@@ -412,20 +412,24 @@ export function ConservationTab({
           <div className="w-full h-[270px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={categoryChartData} margin={{ top: 8, right: 16, left: 0, bottom: 4 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E8DFC8" vertical={false} />
-                <XAxis dataKey="categoria" tick={{ fontSize: 12, fill: '#2B170A' }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#5C3B22' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#1E3E42" vertical={false} />
+                <XAxis dataKey="categoria" tick={{ fontSize: 12, fill: '#ECF4F2' }} axisLine={{ stroke: '#1E3E42' }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#A3BEB9' }} axisLine={{ stroke: '#1E3E42' }} />
                 <Tooltip
+                  cursor={{ fill: '#132B2E' }}
                   contentStyle={{
-                    backgroundColor: '#FFFFFF',
-                    borderColor: '#DFD5BC',
+                    backgroundColor: '#0D1F22',
+                    borderColor: '#1E3E42',
                     borderRadius: '6px',
                     fontSize: '12px',
+                    color: '#ECF4F2',
                   }}
+                  itemStyle={{ color: '#ECF4F2' }}
+                  labelStyle={{ color: '#A3BEB9' }}
                 />
-                <Legend wrapperStyle={{ fontSize: '12px' }} />
-                <Bar dataKey="Bolivia 2026" fill="#8B4A1E" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="UICN" fill="#2E5A68" radius={[3, 3, 0, 0]} />
+                <Legend wrapperStyle={{ fontSize: '12px', color: '#A3BEB9' }} />
+                <Bar dataKey="Bolivia 2026" fill="#F5A623" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="UICN" fill="#2AD4C5" radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -452,26 +456,32 @@ export function ConservationTab({
                   layout="vertical"
                   margin={{ top: 4, right: 20, left: 6, bottom: 4 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E8DFC8" horizontal={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1E3E42" horizontal={false} />
                   <XAxis
                     type="number"
                     domain={[0, 70]}
-                    tick={{ fontSize: 11, fill: '#5C3B22' }}
+                    tick={{ fontSize: 11, fill: '#A3BEB9' }}
+                    axisLine={{ stroke: '#1E3E42' }}
                     tickFormatter={(v) => `${v}%`}
                   />
                   <YAxis
                     type="category"
                     dataKey="name"
                     width={130}
-                    tick={{ fontSize: 11, fill: '#2B170A' }}
+                    tick={{ fontSize: 11, fill: '#ECF4F2' }}
+                    axisLine={{ stroke: '#1E3E42' }}
                   />
                   <Tooltip
+                    cursor={{ fill: '#132B2E' }}
                     contentStyle={{
-                      backgroundColor: '#FFFFFF',
-                      borderColor: '#DFD5BC',
+                      backgroundColor: '#0D1F22',
+                      borderColor: '#1E3E42',
                       borderRadius: '6px',
                       fontSize: '12px',
+                      color: '#ECF4F2',
                     }}
+                    itemStyle={{ color: '#ECF4F2' }}
+                    labelStyle={{ color: '#A3BEB9' }}
                     formatter={(
                       val: unknown,
                       _name: unknown,
@@ -515,7 +525,7 @@ export function ConservationTab({
                 onClick={() => setFilterPreset('priority')}
                 className={`px-2.5 py-1 text-xs font-medium rounded cursor-pointer transition-colors whitespace-nowrap ${
                   filterPreset === 'priority'
-                    ? 'bg-rie-espresso text-white'
+                    ? 'bg-[#2AD4C5] text-[#071416] font-semibold'
                     : 'text-ink-secondary hover:text-ink-primary'
                 }`}
               >
@@ -525,7 +535,7 @@ export function ConservationTab({
                 onClick={() => setFilterPreset('sdmrv')}
                 className={`px-2.5 py-1 text-xs font-medium rounded cursor-pointer transition-colors whitespace-nowrap ${
                   filterPreset === 'sdmrv'
-                    ? 'bg-rie-espresso text-white'
+                    ? 'bg-[#2AD4C5] text-[#071416] font-semibold'
                     : 'text-ink-secondary hover:text-ink-primary'
                 }`}
               >
@@ -535,7 +545,7 @@ export function ConservationTab({
                 onClick={() => setFilterPreset('all')}
                 className={`px-2.5 py-1 text-xs font-medium rounded cursor-pointer transition-colors whitespace-nowrap ${
                   filterPreset === 'all'
-                    ? 'bg-rie-espresso text-white'
+                    ? 'bg-[#2AD4C5] text-[#071416] font-semibold'
                     : 'text-ink-secondary hover:text-ink-primary'
                 }`}
               >
